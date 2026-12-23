@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Pull requests come from outside. Keep this on GitHub's own runners, never on
+# self-hosted ones, and never give it S3 keys. It reads recipes but does not run
+# them.
+jobs:
+  recipes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v7
+      - name: check recipes
+        env:
+          BASE: ${{ github.base_ref }}
+        run: uv run recipes check ${BASE:+--base "origin/$BASE"}
+
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.13"
+      - run: uv run --extra dev ruff check .
+      - run: uv run --extra dev ruff format --check .
+      - run: uv run --extra dev mypy
+      - run: uv run --extra dev pytest --cov=recipe_tools

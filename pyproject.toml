@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recipe-tools"
+version = "0.1.0"
+description = "Checks for dataset recipes and for data that is about to be published"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+# only needed to compare stores (check-append)
+stores = ["zarr>=3", "numpy", "s3fs"]
+dev = ["pytest", "pytest-cov", "mypy", "ruff", "zarr>=3", "numpy", "s3fs"]
+
+[project.scripts]
+recipes = "recipe_tools.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# Recipes from before the recipe format. They are kept as they are and not
+# checked. To convert one, add its recipe.toml and remove it from this list.
+# Do not add new names here.
+[tool.recipe_tools]
+legacy = ["cmip6", "eerie", "era5", "icon-dream", "nextgems", "orcestra"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+extend-exclude = ["recipes"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "D", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D", "S603", "S607"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+module = ["fsspec.*", "s3fs.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

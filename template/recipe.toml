@@ -1,0 +1,47 @@
+# Everything about the dataset that is not code. The fields are explained in
+# docs/recipe-format.md. Replace every TODO; `just check` finds the ones left.
+schema = 1
+
+[recipe]
+name = "TODO"                     # the folder name
+title = "TODO"                    # one line
+status = "draft"                  # draft | active | retired
+maintainers = ["TODO"]            # GitHub names
+
+[source]
+description = "TODO"              # source product with version
+institution = "TODO"              # who produced the source
+url = "TODO"                      # where the files come from
+references = "TODO"               # paper(s)
+citation = "TODO"                 # as the provider asks for it
+# doi = "10.xxxx/xxxx"
+resolution_deg = 0.25             # leave out for in-situ data
+
+[licence]
+spdx = "TODO"                     # e.g. CC-BY-4.0, or "other"
+name = "TODO"
+url = "TODO"                      # the provider's own terms
+conditions = "TODO"               # in one sentence
+
+# One block per store. The public path is built from these fields.
+[[store]]
+kind = "observations"             # observations | reanalysis | regional | global
+realm = "atmos"                   # atmos | ocean | land | seaice | coupled
+form = "gridded"                  # observations only: gridded | in-situ
+platform = "satellite"            # observations only, see docs/store-rules.md
+institute = "TODO"                # path part, lowercase
+product = "TODO"                  # path part, lowercase
+name = "TODO"                     # <product>[-<variant>]-<source version>
+wp = 1                            # our conversion number, see docs/store-rules.md
+groups = ["1hr/mean", "mon/mean"] # <frequency>/<method>
+finest_level = 8                  # leave out for in-situ data
+size_tb = 0.0                     # estimate, all levels
+published = false                 # set by the maintainers
+
+[store.facets]                    # search terms, as people know them
+institute = "TODO"
+model = "TODO"
+experiment = "TODO"
+data_type = "observations"        # observations | reanalysis | model
+level_type = "2d"
+bbox = [0.0, 360.0, -90.0, 90.0]  # lon min, lon max, lat min, lat max
