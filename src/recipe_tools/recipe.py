@@ -86,8 +86,8 @@ def _keys(
             report.errors.append(f"[{where}] needs '{key}'")
         elif not isinstance(value, kind) or isinstance(value, bool):
             report.errors.append(f"[{where}] '{key}' has the wrong type")
-        elif isinstance(value, str) and (not value.strip() or "TODO" in value):
-            report.errors.append(f"[{where}] '{key}' is not filled in")
+        elif isinstance(value, str) and not value.strip():
+            report.errors.append(f"[{where}] '{key}' is empty")
         else:
             good[key] = value
     for key in table.keys() - required.keys() - optional:
@@ -193,9 +193,14 @@ def _check_store(store: object, where: str, level: int | None, report: Report) -
 def check_recipe(folder: Path) -> Report:
     """Check one recipe folder. This never runs the recipe's code."""
     report = Report()
-    for name in ("recipe.py", "README.md", "LICENSE-DATA.md"):
+    for name in ("recipe.toml", "recipe.py", "README.md", "LICENSE-DATA.md"):
         if not (folder / name).is_file():
             report.errors.append(f"{name} is missing")
+            continue
+        lines = (folder / name).read_text("utf-8").splitlines()
+        todo = [str(n) for n, line in enumerate(lines, 1) if "TODO" in line]
+        if todo:
+            report.errors.append(f"{name}: TODO left in line {', '.join(todo)}")
     try:
         data = tomllib.loads((folder / "recipe.toml").read_text("utf-8"))
     except (OSError, ValueError) as error:

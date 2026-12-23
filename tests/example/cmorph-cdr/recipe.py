@@ -1,4 +1,4 @@
-"""TODO: one line about the dataset.
+"""Made-up recipe for the tests.
 
 A recipe only says where the source files are and how to open them. Remapping,
 the pyramid, chunking, attributes and writing are the same for all datasets and

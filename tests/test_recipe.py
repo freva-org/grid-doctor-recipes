@@ -90,7 +90,8 @@ def test_finest_level(resolution, level):
         ("wp = 1", "wp = 2", "why wp2"),
         ("wp = 1", "wp = 0", "starts at 1"),
         ("bbox = [0.0,", "bbox = [0,", "4 floats"),
-        ('spdx = "CC0-1.0"', 'spdx = "TODO"', "not filled in"),
+        ('spdx = "CC0-1.0"', 'spdx = ""', "is empty"),
+        ('["octocat"]', '["TODO"]', "TODO left in line"),
         ("size_tb", "size_gb", "does not know 'size_gb'"),
         ('maintainers = ["octocat"]', "maintainers = []", "one maintainer"),
         ("schema = 1", "schema = [", "cannot read"),
@@ -114,7 +115,9 @@ def test_missing_function(tmp_path):
 
 
 def test_untouched_template_fails():
-    assert check_recipe(ROOT / "template").errors
+    errors = "\n".join(check_recipe(ROOT / "template").errors)
+    for name in ("recipe.toml", "recipe.py", "README.md", "LICENSE-DATA.md"):
+        assert f"{name}: TODO left" in errors
 
 
 def published() -> dict:
