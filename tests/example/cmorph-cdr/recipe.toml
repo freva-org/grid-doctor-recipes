@@ -1,0 +1,42 @@
+# Made-up test data: shaped like a real recipe, but not checked against the source.
+schema = 1
+
+[recipe]
+name = "cmorph-cdr"
+title = "Example precipitation dataset"
+status = "draft"
+maintainers = ["octocat"]
+
+[source]
+description = "Example product v1.0"
+institution = "Example institute"
+url = "https://example.org/data"
+references = "Example et al."
+citation = "Cite the example"
+resolution_deg = 0.0727
+
+[licence]
+spdx = "CC0-1.0"
+name = "Example terms"
+url = "https://example.org/terms"
+conditions = "None"
+
+[[store]]
+kind = "observations"
+realm = "atmos"
+institute = "noaa-cpc"
+product = "cmorph"
+name = "cmorph-cdr-v1-0"
+wp = 1
+groups = ["30min/mean", "mon/mean"]
+finest_level = 10
+size_tb = 1.0
+published = false
+
+[store.facets]
+institute = "NOAA-CPC"
+model = "CMORPH"
+experiment = "cdr-v1.0"
+data_type = "observations"
+level_type = "2d"
+bbox = [0.0, 360.0, -60.0, 60.0]

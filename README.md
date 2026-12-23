@@ -1,118 +1,62 @@
-# Grid Doctor recipes
+# Waterpark recipes
 
-This repository contains the dataset-specific workflows used to generate
-HEALPix datasets with the [Grid Doctor](https://github.com/freva-org/grid-doctor)
-library. It does not contain the Grid Doctor library itself.
+Recipes that turn climate datasets into HEALPix pyramids for the
+[Waterpark](https://waterpark.dkrz.de) data hub. Each folder in `recipes/`
+describes one dataset: where it comes from, under which licence, how to open it,
+and where the result goes.
 
-Each recipe documents how a particular source dataset is opened, remapped,
-written, and, where applicable, published. Recipes may include Python scripts,
-workflow configuration, batch-job helpers, and exploratory notebooks.
+Anyone can add a dataset. You write the recipe and open a pull request. The
+Waterpark team reviews it, runs it, and publishes the data. **You do not need
+access to our storage.**
 
-The generated datasets can be explored in the
-[Waterpark data browser](https://waterpark.dkrz.de/databrowser/).
+## Add a dataset
 
-## Recipes
+1. [Open an issue](../../issues/new/choose) before you write code. We tell you
+   whether we can host the data.
+2. Copy the template: `just new my-dataset`
+3. Fill in `recipe.toml` and write the two functions in `recipe.py`.
+4. Run `just check` and open a pull request.
 
-| Dataset | Workflow |
-| --- | --- |
-| [CMIP6](recipes/cmip6/) | Reflow/Slurm conversion workflow |
-| [EERIE](recipes/eerie/) | EERIE remapping and rechunking workflow |
-| [ERA5](recipes/era5/) | ERA5 regridding workflow |
-| [ICON-DREAM](recipes/icon-dream/) | Reflow/Slurm and direct conversion workflows |
-| [NextGEMS](recipes/nextgems/) | Data-transfer and rechunking notebooks |
-| [ORCESTRA](recipes/orcestra/) | Zarr-writing notebook |
+[CONTRIBUTING.md](CONTRIBUTING.md) goes through this step by step.
 
-See the README in each recipe directory for dataset-specific prerequisites,
-configuration, and execution instructions.
+## What a recipe looks like
 
-## 🏥 Grid Rehab Progress
-
-How are our patients doing? Every dataset starts broken and leaves HEALed. If
-your dataset is still 😢, it needs a doctor — that could be you. Claim a
-patient, write a recipe, and turn that frown into 😎.
-
-| Meaning | |
-| --- | --- |
-| 😢 | Not started |
-| 🩹 | In treatment |
-| 😎 | HEALed |
-
-| Dataset | Uploaded to S3 | Recipe submitted |
-| --- | --- | --- |
-| ICON-DREAM | 😎 | 😎 |
-| EERIE | 😎 | 😎 |
-| ERA5 | 😎 | 😎 |
-| CMIP6 | 🩹 | 😎 |
-| NextGEMS | 😎 | 😎 |
-| ICDC | 😎 | 🩹 |
-| ORCESTRA | 😎 | 😎 |
-| PalMod | 😢 | 😢 |
-| DYAMOND | 😎 | 😎 |
-| EarthCARE | 😢 | 🩹 |
-
-> [!TIP]
-> To claim a dataset, add a recipe under `recipes/<dataset>/` and update this
-> table.
-
-## Using a recipe
-
-Recipes depend on the Grid Doctor library and may additionally require access
-to their source data, HPC resources, object storage, or dataset-specific
-credentials. Install the dependencies declared by the recipe you intend to run
-and follow its instructions. Do not commit credentials or access keys.
-
-For Grid Doctor installation and library documentation, visit the
-[Grid Doctor repository](https://github.com/freva-org/grid-doctor) and its
-[documentation](https://freva-org.github.io/grid-doctor/).
-
-## Contributing
-
-Add or update a recipe in `recipes/<dataset>/`, including a README that
-explains its purpose, prerequisites, invocation, outputs, and known
-limitations.
-
-## Development checks
-
-This repository uses [pre-commit](https://pre-commit.com/) for lightweight
-checks shared by every recipe. Install the hook after cloning:
-
-```console
-python -m pip install pre-commit
-pre-commit install
+```
+recipes/my-dataset/
+  recipe.toml       source, licence, name and path of the result
+  recipe.py         files(): which source files; open_files(): how to open them
+  README.md         known problems, what you checked
+  LICENSE-DATA.md   where the provider allows us to share the data
 ```
 
-Run all checks manually with:
+A recipe holds only what is special about its dataset. Remapping, the pyramid,
+chunking and metadata are the same for every dataset and are done with
+[grid-doctor](https://github.com/freva-org/grid-doctor).
 
-```console
-pre-commit run --all-files
-```
+## The one rule
 
-The checks validate YAML, prevent common formatting and merge-conflict
-mistakes, detect accidentally committed private keys, and run `codespell`.
-Recipe-specific tests and dependencies remain documented in each recipe.
+**Published data never changes.** You can add new time steps to a dataset. For
+everything else, a corrected value or another chunk size, we publish a new
+version next to the old one (`-wp1`, `-wp2`, ...). See
+[docs/store-rules.md](docs/store-rules.md).
 
-## Writing a conversion recipe
+## Documentation
 
-Create a directory for the dataset and add a conversion script:
+| | |
+|---|---|
+| [CONTRIBUTING.md](CONTRIBUTING.md) | from idea to published dataset |
+| [docs/recipe-format.md](docs/recipe-format.md) | every field of `recipe.toml`, the two functions |
+| [docs/store-rules.md](docs/store-rules.md) | names, versions and layout of the stores |
+| [docs/staging.md](docs/staging.md) | how data gets from a recipe to the hub |
 
-```console
-mkdir -p recipes/<dataset>
-```
+## Older recipes
 
-The script should use the [Grid Doctor](https://github.com/freva-org/grid-doctor)
-library to open the source data, create the HEALPix pyramid, and write the
-result. Add a README describing the recipe's goal, prerequisites, invocation,
-outputs, and known limitations. Include any workflow configuration or batch-job
-helpers necessary to run it reproducibly.
+These were written before the recipe format and are kept as they are. They are
+not good examples to copy: `cmip6`, `eerie`, `era5`, `icon-dream`, `nextgems`,
+`orcestra`. To bring one up to date, add its `recipe.toml` and take its name off
+the `legacy` list in `pyproject.toml`.
 
-> [!IMPORTANT]
-> Please add a descriptive README for every recipe and document problems or
-> limitations encountered while producing the dataset.
+## Licence
 
-> [!CAUTION]
-> Do not commit S3 access keys, secrets, or other credentials to this
-> repository. Use environment variables or a credentials file instead.
-
-## License
-
-This project is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+The code is under the [GNU AGPL v3](LICENSE). Each dataset has its own licence,
+see `LICENSE-DATA.md` in its folder.
