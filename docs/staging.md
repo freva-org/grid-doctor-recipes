@@ -78,6 +78,9 @@ Readers see the old length until the metadata is replaced at the end.
 This needs only the staged objects and the few published ones they overlap with.
 It does not read the whole store again.
 
+It works for gridded stores and for stations. Data from moving platforms has no
+shared time axis, so it is refused for now.
+
 The list holds object names, not their contents. That is why the folder is
 closed before the check.
 

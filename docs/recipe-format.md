@@ -24,7 +24,7 @@ Start from [`template/recipe.toml`](../template/recipe.toml).
 | `references` | the paper(s) |
 | `citation` | how the provider wants to be cited |
 | `doi` | optional |
-| `resolution_deg` | grid spacing in degrees |
+| `resolution_deg` | grid spacing in degrees; not needed for in-situ data |
 
 ### `[licence]`
 
@@ -40,12 +40,13 @@ own.
 |---|---|
 | `kind` | `observations`, `reanalysis`, `regional` or `global` |
 | `realm` | `atmos`, `ocean`, `land`, `seaice` or `coupled` |
-| path fields | depend on `kind`, see [store rules](store-rules.md#path) |
+| `form`, `platform` | observations only, see [the lists](store-rules.md#observations-form-and-platform) |
+| other path fields | depend on `kind`, see [store rules](store-rules.md#path) |
 | `name` | store name without `-wpN` |
 | `wp` | number of our conversion, starts at 1 |
 | `changes` | needed from `wp = 2`: why, e.g. `changes = { wp2 = "wrong unit in pr" }` |
-| `groups` | list of `<frequency>/<method>`, e.g. `1hr/mean` |
-| `finest_level` | HEALPix level. `just check` warns if it does not fit the resolution |
+| `groups` | list of `<frequency>/<method>`, e.g. `1hr/mean`; `irregular/point` for moving platforms |
+| `finest_level` | HEALPix level, gridded data only. `just check` warns if it does not fit the resolution |
 | `size_tb` | your estimate for all levels |
 | `published` | set by the maintainers. From then on the store cannot change |
 
@@ -75,7 +76,7 @@ def files(group, start, end):
 
 
 def open_files(paths, group):
-    """The files as one xarray dataset, still on the source grid."""
+    """The files as one xarray dataset, still on the source grid or at the stations."""
 ```
 
 `open_files` returns

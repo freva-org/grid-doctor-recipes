@@ -175,6 +175,47 @@ def test_outdated_consolidated_metadata(published, tmp_path):
     assert any("not consolidated" in error for error in plan(published, staged).errors)
 
 
+def stations(path: Path, steps: dict[str, int], count: int = 5) -> Path:
+    root = zarr.open_group(path, mode="w", zarr_format=3)
+    for name, length in steps.items():
+        group = root.require_group(name)
+        data = np.arange(count * length, dtype="f4").reshape(count, length).T
+        group.create_array(
+            "tas", data=data, chunks=(4, 5), dimension_names=("time", "station")
+        )
+        group.create_array(
+            "time", data=np.arange(length), chunks=(4,), dimension_names=("time",)
+        )
+    zarr.consolidate_metadata(path)
+    return path
+
+
+def test_stations(tmp_path):
+    # Two methods of one frequency may differ in length.
+    old = stations(tmp_path / "old.zarr", {"1hr/mean": 6, "1hr/point": 8})
+    staged = tmp_path / "new.zarr"
+    root = zarr.open_group(staged, mode="w", zarr_format=3)
+    for name, length in {"1hr/mean": 9, "1hr/point": 12}.items():
+        before = zarr.open_group(old, mode="r")[name]["tas"][:]
+        data = np.ones((length, 5), dtype="f4")
+        data[: len(before)] = before
+        group = root.require_group(name)
+        group.create_array(
+            "tas", data=data, chunks=(4, 5), dimension_names=("time", "station")
+        )
+        group.create_array(
+            "time", data=np.arange(length), chunks=(4,), dimension_names=("time",)
+        )
+    zarr.consolidate_metadata(staged)
+    assert plan(old, staged).errors == []
+
+
+def test_new_station_is_refused(tmp_path):
+    old = stations(tmp_path / "old.zarr", {"day/mean": 6})
+    staged = stations(tmp_path / "new.zarr", {"day/mean": 9}, count=6)
+    assert any("other than time" in error for error in plan(old, staged).errors)
+
+
 def test_cli(published, tmp_path, capsys):
     good = write(tmp_path / "good.zarr", 13)
     bad = write(tmp_path / "bad.zarr", 13, value=(0, 99.0))

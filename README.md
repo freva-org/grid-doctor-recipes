@@ -1,7 +1,8 @@
 # Waterpark recipes
 
-Recipes that turn climate datasets into HEALPix pyramids for the
-[Waterpark](https://waterpark.dkrz.de) data hub. Each folder in `recipes/`
+Recipes that prepare climate datasets for the
+[Waterpark](https://waterpark.dkrz.de) data hub: gridded data as HEALPix
+pyramids, station and other in-situ data as time series. Each folder in `recipes/`
 describes one dataset: where it comes from, under which licence, how to open it,
 and where the result goes.
 
@@ -30,7 +31,7 @@ recipes/my-dataset/
 ```
 
 A recipe holds only what is special about its dataset. Remapping, the pyramid,
-chunking and metadata are the same for every dataset and are done with
+chunking and metadata are the same for every gridded dataset and are done with
 [grid-doctor](https://github.com/freva-org/grid-doctor).
 
 ## The one rule
@@ -58,5 +59,5 @@ the `legacy` list in `pyproject.toml`.
 
 ## Licence
 
-The code is under the [GNU AGPL v3](LICENSE). Each dataset has its own licence,
+The code is under the [BSD 3-Clause licence](LICENSE). Each dataset has its own licence,
 see `LICENSE-DATA.md` in its folder.

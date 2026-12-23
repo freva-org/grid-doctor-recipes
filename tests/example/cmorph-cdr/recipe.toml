@@ -24,6 +24,8 @@ conditions = "None"
 [[store]]
 kind = "observations"
 realm = "atmos"
+form = "gridded"
+platform = "satellite"
 institute = "noaa-cpc"
 product = "cmorph"
 name = "cmorph-cdr-v1-0"

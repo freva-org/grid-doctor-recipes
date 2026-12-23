@@ -102,6 +102,46 @@ def test_mistakes_are_found(tmp_path, old, new, message):
     assert any(message in error for error in report.errors), report.errors
 
 
+def in_situ(tmp_path: Path, **fields: str) -> Path:
+    folder = edited(tmp_path, "resolution_deg = 0.0727\n", "")
+    path = folder / "recipe.toml"
+    text = path.read_text().replace("finest_level = 10\n", "")
+    values = {"form": "in-situ", "platform": "station", **fields}
+    text = text.replace('form = "gridded"', f'form = "{values["form"]}"')
+    text = text.replace('"satellite"', f'"{values["platform"]}"')
+    if "group" in fields:
+        text = text.replace('"30min/mean", "mon/mean"', f'"{fields["group"]}"')
+    path.write_text(text)
+    return folder
+
+
+def test_in_situ(tmp_path):
+    folder = in_situ(tmp_path)
+    assert check_recipe(folder).errors == []
+    store = tomllib.loads((folder / "recipe.toml").read_text())["store"][0]
+    assert store_path(store).startswith("observations/atmos/in-situ/station/")
+
+
+def test_irregular_is_for_in_situ_only(tmp_path):
+    folder = in_situ(tmp_path, platform="ship", group="irregular/point")
+    assert check_recipe(folder).errors == []
+    folder = edited(tmp_path / "b", '"30min/mean"', '"irregular/point"')
+    assert any("irregular" in error for error in check_recipe(folder).errors)
+
+
+def test_gridded_needs_level_and_resolution(tmp_path):
+    errors = check_recipe(in_situ(tmp_path, form="gridded", platform="radar")).errors
+    assert any("finest_level" in error for error in errors)
+    assert any("resolution_deg" in error for error in errors)
+
+
+def test_platform_must_fit_the_form(tmp_path):
+    for form, platform in [("gridded", "ship"), ("in-situ", "satellite")]:
+        folder = in_situ(tmp_path / form, form=form, platform=platform)
+        errors = check_recipe(folder).errors
+        assert any(f"'platform' for {form}" in error for error in errors)
+
+
 def test_other_level_is_a_warning(tmp_path):
     report = check_recipe(edited(tmp_path, "finest_level = 10", "finest_level = 9"))
     assert report.errors == []

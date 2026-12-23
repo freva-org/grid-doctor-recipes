@@ -197,7 +197,9 @@ def _check_time(old: _Store, new: _Store, usable: set[str], plan: Plan) -> bool:
         axis = _time_axis(before)
         if axis is None:
             continue
-        group = path.rpartition("/")[0].rpartition("/")[0]
+        group = path.rpartition("/")[0]
+        if group.rpartition("/")[2].startswith("level_"):
+            group = group.rpartition("/")[0]
         lengths.setdefault(group, set()).add(after.shape[axis])
         grown |= after.shape[axis] > before.shape[axis]
         if path.rpartition("/")[2] == TIME and after.ndim == 1:

@@ -15,7 +15,7 @@ url = "TODO"                      # where the files come from
 references = "TODO"               # paper(s)
 citation = "TODO"                 # as the provider asks for it
 # doi = "10.xxxx/xxxx"
-resolution_deg = 0.25
+resolution_deg = 0.25             # leave out for in-situ data
 
 [licence]
 spdx = "TODO"                     # e.g. CC-BY-4.0, or "other"
@@ -27,12 +27,14 @@ conditions = "TODO"               # in one sentence
 [[store]]
 kind = "observations"             # observations | reanalysis | regional | global
 realm = "atmos"                   # atmos | ocean | land | seaice | coupled
+form = "gridded"                  # observations only: gridded | in-situ
+platform = "satellite"            # observations only, see docs/store-rules.md
 institute = "TODO"                # path part, lowercase
 product = "TODO"                  # path part, lowercase
 name = "TODO"                     # <product>[-<variant>]-<source version>
 wp = 1                            # our conversion number, see docs/store-rules.md
 groups = ["1hr/mean", "mon/mean"] # <frequency>/<method>
-finest_level = 8
+finest_level = 8                  # leave out for in-situ data
 size_tb = 0.0                     # estimate, all levels
 published = false                 # set by the maintainers
 

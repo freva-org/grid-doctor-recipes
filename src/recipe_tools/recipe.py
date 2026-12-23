@@ -16,15 +16,34 @@ GROUP = re.compile(
     r"((atmos|ocean|land|seaice)/)?"
     r"((15min|30min|1hr|3hr|6hr|day|mon|yr)/(point|mean|min|max)|fx/point)"
 )
+# Ships, balloons and floats do not measure at fixed intervals.
+IRREGULAR = "irregular/point"
 REALMS = ("atmos", "ocean", "land", "seaice", "coupled")
 STATUS = ("draft", "active", "retired")
 
 # Path below the realm, for each kind of data.
 PATHS = {
-    "observations": ("gridded", "satellite", "{institute}", "{product}"),
+    "observations": ("{form}", "{platform}", "{institute}", "{product}"),
     "reanalysis": ("{institute}", "{product}"),
     "regional": ("{project}", "{domain}", "{experiment}"),
     "global": ("{project}", "{experiment}"),
+}
+
+# Observations: what form the data has, and what measured it.
+PLATFORMS = {
+    "gridded": ("satellite", "radar", "in-situ", "merged"),
+    "in-situ": (
+        "station",
+        "tower",
+        "profiler",
+        "radiosonde",
+        "aircraft",
+        "ship",
+        "buoy",
+        "mooring",
+        "float",
+        "glider",
+    ),
 }
 
 RECIPE_KEYS = {"name": str, "title": str, "status": str, "maintainers": list}
@@ -34,7 +53,6 @@ SOURCE_KEYS = {
     "url": str,
     "references": str,
     "citation": str,
-    "resolution_deg": (int, float),
 }
 LICENCE_KEYS = {"spdx": str, "name": str, "url": str, "conditions": str}
 STORE_KEYS = {
@@ -43,7 +61,6 @@ STORE_KEYS = {
     "name": str,
     "wp": int,
     "groups": list,
-    "finest_level": int,
     "size_tb": (int, float),
     "facets": dict,
 }
@@ -110,6 +127,15 @@ def store_path(store: Mapping[str, Any]) -> str:
         raise ValueError(f"'kind' must be one of {', '.join(PATHS)}")
     if store.get("realm") not in REALMS:
         raise ValueError(f"'realm' must be one of {', '.join(REALMS)}")
+    if kind == "observations":
+        form = store.get("form")
+        if form not in PLATFORMS:
+            raise ValueError(f"'form' must be one of {', '.join(PLATFORMS)}")
+        if store.get("platform") not in PLATFORMS[form]:
+            raise ValueError(
+                f"'platform' for {form} data must be one of "
+                f"{', '.join(PLATFORMS[form])}"
+            )
     parts = [kind, str(store["realm"])]
     for part in PATHS[kind]:
         if part.startswith("{"):
@@ -130,10 +156,18 @@ def store_path(store: Mapping[str, Any]) -> str:
     return "/".join(parts) + f"-wp{store.get('wp')}.zarr"
 
 
+def is_gridded(store: Mapping[str, Any]) -> bool:
+    """Whether a store is a HEALPix pyramid; if not, it holds single points."""
+    return store.get("form") != "in-situ"
+
+
 def _check_store(store: object, where: str, level: int | None, report: Report) -> None:
     path_keys = {"institute", "product", "project", "domain", "experiment"}
-    optional = path_keys | {"published", "changes"}
-    good = _keys(store, where, STORE_KEYS, optional, report)
+    optional = path_keys | {"form", "platform", "published", "changes"}
+    required: dict[str, Any] = dict(STORE_KEYS)
+    if not isinstance(store, dict) or is_gridded(store):
+        required["finest_level"] = int
+    good = _keys(store, where, required, optional, report)
     if not isinstance(store, dict) or not good.keys() >= {"kind", "name", "wp"}:
         return
     try:
@@ -159,6 +193,8 @@ def _check_store(store: object, where: str, level: int | None, report: Report) -
     if not groups:
         report.errors.append(f"[{where}] needs at least one group")
     for group in groups:
+        if group == IRREGULAR and not is_gridded(store):
+            continue
         if not isinstance(group, str) or not GROUP.fullmatch(group):
             report.errors.append(
                 f"[{where}] group '{group}' is not <frequency>/<method>"
@@ -222,7 +258,11 @@ def check_recipe(folder: Path) -> Report:
     if recipe.get("maintainers") == []:
         report.errors.append("[recipe] needs at least one maintainer")
 
-    source = _keys(data.get("source"), "source", SOURCE_KEYS, {"doi"}, report)
+    stores = top.get("store", [])
+    source_keys: dict[str, Any] = dict(SOURCE_KEYS)
+    if any(isinstance(store, dict) and is_gridded(store) for store in stores):
+        source_keys["resolution_deg"] = (int, float)
+    source = _keys(data.get("source"), "source", source_keys, {"doi"}, report)
     _keys(data.get("licence"), "licence", LICENCE_KEYS, set(), report)
     level = None
     if "resolution_deg" in source:
@@ -231,7 +271,6 @@ def check_recipe(folder: Path) -> Report:
         else:
             report.errors.append("[source] 'resolution_deg' must be positive")
 
-    stores = top.get("store", [])
     if not stores and "store" in top:
         report.errors.append("needs at least one [[store]]")
     for number, store in enumerate(stores, 1):
