@@ -49,6 +49,7 @@ version next to the old one (`-wp1`, `-wp2`, ...). See
 | [docs/recipe-format.md](docs/recipe-format.md) | every field of `recipe.toml`, the two functions |
 | [docs/store-rules.md](docs/store-rules.md) | names, versions and layout of the stores |
 | [docs/staging.md](docs/staging.md) | how data gets from a recipe to the hub |
+| [AGENTS.md](AGENTS.md) | instructions for coding agents |
 
 ## Older recipes
 
