@@ -470,7 +470,7 @@ class Store:
         times = pd.date_range(group.start, group.end, freq=group.freq)
         if start:
             times = times[times >= pd.Timestamp(start)]
-        if days:
+        if days and len(times):
             times = times[times < times[0] + pd.Timedelta(days=days)]
         if len(times) == 0:
             raise ValueError(f"{self.name} {group.name}: no steps for {start} {days}")

@@ -110,6 +110,8 @@ def test_store(recipe, tmp_path):
     group = store.groups["30min/mean"]
     assert len(store.times(group)) == 3 * 48
     assert len(store.times(group, "1998-01-02", 1)) == 48
+    with pytest.raises(ValueError, match="no steps"):
+        store.times(group, "2030-01-01", 1)
     assert store.check_vars(group) == ("pr",)
 
     times = store.times(group)[:16]
