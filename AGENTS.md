@@ -19,6 +19,7 @@ just new my-dataset       # copy the template to recipes/my-dataset
 just check                # check all recipes
 just check origin/main    # also check that published stores are left alone
 just test                 # lint, types and tests of src/recipe_tools
+uv run recipes crawler-config -o crawler.toml   # catalogue config, bucket from $WATERPARK_BUCKET
 ```
 
 Without `just`, run the `uv` commands from the `justfile`.

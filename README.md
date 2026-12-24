@@ -34,12 +34,39 @@ A recipe holds only what is special about its dataset. Remapping, the pyramid,
 chunking and metadata are the same for every gridded dataset and are done with
 [grid-doctor](https://github.com/freva-org/grid-doctor).
 
+## Recipes
+
+| Recipe | Dataset | Stores | Status |
+|---|---|---|---|
+| [cmorph-cdr](recipes/cmorph-cdr) | NOAA CDR CMORPH v1.0 precipitation, 30 min and daily, 60S-60N | 1 | draft |
+| [gpm-imerg](recipes/gpm-imerg) | NASA GPM IMERG Final V07B precipitation, 30 min and monthly | 1 | draft |
+| [ceres-syn1deg](recipes/ceres-syn1deg) | NASA CERES SYN1deg Ed4B radiation and clouds, hourly | 1 | draft |
+| [icon-dream-global](recipes/icon-dream-global) | DWD ICON-DREAM-Global v1 reanalysis, hourly and daily | 1 | draft |
+| [nukleus](recipes/nukleus) | NUKLEUS CEU-3 regional climate runs over Germany, 3 km | 34 | draft |
+
 ## The one rule
 
 **Published data never changes.** You can add new time steps to a dataset. For
 everything else, a corrected value or another chunk size, we publish a new
 version next to the old one (`-wp1`, `-wp2`, ...). See
 [docs/store-rules.md](docs/store-rules.md).
+
+## Catalogue
+
+The stores are indexed with
+[metadata-crawler](https://github.com/freva-org/metadata-crawler). One command
+writes its config, one file for all stores:
+
+```bash
+uv run recipes crawler-config --bucket "$WATERPARK_BUCKET" -o crawler.toml
+```
+
+`--bucket` defaults to `$WATERPARK_BUCKET`, `--endpoint` to
+`$WATERPARK_S3_ENDPOINT` or `https://s3.dkrz.cloud`. Name recipes to write only
+those; without `-o` the file goes to stdout. The file holds no credentials: the
+crawler reads `WATERPARK_S3_KEY` and `WATERPARK_S3_SECRET` from the environment
+when it runs. The shared dialect is in
+[catalogue/drs-dialect.toml](catalogue/drs-dialect.toml).
 
 ## Documentation
 

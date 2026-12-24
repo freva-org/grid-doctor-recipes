@@ -1,9 +1,10 @@
-"""Command line: ``recipes check``, ``recipes check-append`` and ``recipes run``."""
+"""Command line: ``recipes check``, ``check-append``, ``crawler-config``, ``run``."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess  # noqa: S404
 import sys
 import tomllib
@@ -119,6 +120,24 @@ def _check_append(args: argparse.Namespace) -> int:
     return int(not plan.ok)
 
 
+def _crawler_config(args: argparse.Namespace) -> int:
+    from .crawler import crawler_config
+
+    root = args.root.resolve()
+    try:
+        text = crawler_config(
+            root, args.recipes, _legacy(root), args.bucket or "", args.endpoint
+        )
+    except ValueError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 2
+    if args.output is None or str(args.output) == "-":
+        sys.stdout.write(text)
+    else:
+        args.output.write_text(text, "utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the command line."""
     parser = argparse.ArgumentParser(prog="recipes", description=__doc__)
@@ -134,6 +153,25 @@ def main(argv: list[str] | None = None) -> int:
     append.add_argument("--published-endpoint")
     append.add_argument("--staged-endpoint")
     append.add_argument("--json", action="store_true", help="print the copy plan")
+    crawler = commands.add_parser(
+        "crawler-config",
+        help="write the metadata-crawler config of the stores (one merged file)",
+    )
+    crawler.add_argument("recipes", nargs="*", help="recipe names (default: all)")
+    crawler.add_argument("--root", type=Path, default=Path())
+    crawler.add_argument(
+        "--bucket",
+        default=os.environ.get("WATERPARK_BUCKET"),
+        help="S3 bucket (default: $WATERPARK_BUCKET)",
+    )
+    crawler.add_argument(
+        "--endpoint",
+        default=os.environ.get("WATERPARK_S3_ENDPOINT", "https://s3.dkrz.cloud"),
+        help="S3 endpoint (default: $WATERPARK_S3_ENDPOINT or https://s3.dkrz.cloud)",
+    )
+    crawler.add_argument(
+        "-o", "--output", type=Path, help="file to write (default: stdout)"
+    )
     run = commands.add_parser(
         "run", help="convert a recipe (needs the 'run' extra and grid-doctor)"
     )
@@ -143,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "check":
         return _check(args.root.resolve(), args.base)
+    if args.command == "crawler-config":
+        return _crawler_config(args)
     if args.command == "run":
         from recipe_runner.cli import run as run_step
 
