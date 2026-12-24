@@ -1,0 +1,55 @@
+schema = 1
+
+[recipe]
+name = "cmorph-cdr"
+title = "CMORPH CDR precipitation on HEALPix (derived from NOAA CDR CMORPH Version 1.0)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "NOAA CDR of CPC Morphing Technique (CMORPH) High Resolution Global Precipitation Estimates, Version 1.0, bias-adjusted (ADJ): 8 km 30 min and 0.25 deg daily"
+institution = "NOAA NCEP Climate Prediction Center (CPC), distributed by NOAA NCEI"
+url = "https://www.ncei.noaa.gov/data/cmorph-high-resolution-global-precipitation-estimates/access/"
+references = "Xie et al. (2017), J. Hydrometeorol. 18, 1617-1641, doi:10.1175/JHM-D-16-0168.1"
+citation = "Xie, P.; Joyce, R.; Wu, S.; Yoo, S.-H.; Yarosh, Y.; Sun, F.; Lin, R.; NOAA CDR Program (2019): NOAA Climate Data Record (CDR) of CPC Morphing Technique (CMORPH) High Resolution Global Precipitation Estimates, Version 1. NOAA National Centers for Environmental Information. https://doi.org/10.25921/w9va-q159"
+doi = "10.25921/w9va-q159"
+resolution_deg = 0.0728
+
+[licence]
+spdx = "other"
+name = "NOAA open data: no constraints on access or use (no named licence)"
+url = "https://doi.org/10.25921/w9va-q159"
+conditions = "No constraints on data access or use (NOAA CDR file attribute). NOAA requests attribution; it is not permissible to state or imply endorsement by or affiliation with NOAA; modified NOAA data must not be presented as original, unaltered NOAA data. NOAA and NCEI make no warranty and assume no liability for these data."
+
+[[store]]
+kind = "observations"
+realm = "atmos"
+form = "gridded"
+platform = "satellite"
+institute = "noaa-cpc"
+product = "cmorph"
+name = "cmorph-cdr-v1-0"
+wp = 1
+groups = ["30min/mean", "day/mean"]
+finest_level = 10
+size_tb = 2.6
+published = false
+
+[store.facets]
+institute = "NOAA-CPC"
+model = "CMORPH"
+experiment = "cdr-v1.0"
+data_type = "observations"
+level_type = "2d"
+bbox = [0.0, 360.0, -60.0, 60.0]
+
+[run]
+provider = "NOAA"
+task_workers = 4                  # NOAA S3: 2x faster per element than 1
+keepbits = { pr = 7 }
+check_vars = { "30min/mean" = ["pr"], "day/mean" = ["pr"] }
+levels = { "day/mean" = 8 }       # the daily files are on 0.25 deg
+
+[run.time]
+"30min/mean" = ["1998-01-01T00:00", "2025-12-31T23:30"]
+"day/mean" = ["1998-01-01", "2025-12-31"]

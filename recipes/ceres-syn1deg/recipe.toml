@@ -1,0 +1,67 @@
+schema = 1
+
+[recipe]
+name = "ceres-syn1deg"
+title = "CERES SYN1deg Edition 4B on HEALPix (derived from NASA CERES SYN1deg Ed4B)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "CER_SYN1deg-1Hour_Terra-Aqua-NOAA20_Edition4B, NASA LaRC ASDC"
+institution = "NASA Langley Research Center (LaRC), distributed by ASDC"
+url = "https://data.asdc.earthdata.nasa.gov/asdc-prod-protected/CERES/"
+references = "https://ceres.larc.nasa.gov/data/"
+citation = "NASA/LARC/SD/ASDC (2017): CERES and GEO-Enhanced TOA, Within-Atmosphere and Surface Fluxes, Clouds and Aerosols 1-Hourly Terra-Aqua-NOAA20 Edition4B, NASA Langley Atmospheric Science Data Center DAAC, https://doi.org/10.5067/TERRA-AQUA-NOAA20/CERES/SYN1DEG-1HOUR_L3.004B"
+doi = "10.5067/TERRA-AQUA-NOAA20/CERES/SYN1DEG-1HOUR_L3.004B"
+resolution_deg = 1.0
+
+[licence]
+spdx = "CC0-1.0"
+name = "Creative Commons Zero v1.0 Universal (NASA EOSDIS data use guidance)"
+url = "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance"
+conditions = "NASA: unless marked with a use restriction or licence, data from a NASA-led mission are licensed CC0 (CMR: FreeAndOpenData true); no restrictions on use, but users are very strongly urged to cite the data. NASA should be acknowledged as the source; no endorsement implied."
+
+[[store]]
+kind = "observations"
+realm = "atmos"
+form = "gridded"
+platform = "satellite"
+institute = "nasa-larc"
+product = "ceres"
+name = "ceres-syn1deg-ed4b"
+wp = 1
+groups = ["1hr/mean"]
+finest_level = 7                  # 1 deg source; level 7 by decision, not 6
+size_tb = 2.2
+published = false
+
+[store.facets]
+institute = "NASA-LaRC"
+model = "CERES-SYN1deg"
+experiment = "ed4b"
+data_type = "observations"
+level_type = "2d"
+bbox = [0.0, 360.0, -90.0, 90.0]
+
+[run]
+provider = "NASA"
+auth = "earthdata"                # login through ~/.netrc; ASDC rejects the bearer token
+task_workers = 3                  # ASDC limits unknown
+check_vars = { "1hr/mean" = ["rsdt", "rsut", "rlut", "rsds", "clt"] }
+
+[run.keepbits]
+clt = 7
+rlds = 7
+rldscs = 7
+rlus = 7
+rlut = 7
+rlutcs = 7
+rsds = 7
+rsdscs = 7
+rsdt = 7
+rsus = 7
+rsut = 7
+rsutcs = 7
+
+[run.time]
+"1hr/mean" = ["2000-03-01T00:00", "2026-09-30T23:00"]
