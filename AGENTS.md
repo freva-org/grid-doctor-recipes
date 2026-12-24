@@ -12,6 +12,12 @@ Read before you start:
 
 If this file and those disagree, they are right. Say so, so it gets fixed.
 
+Skills for agents, one per task:
+
+- [write-recipe](.claude/skills/write-recipe/SKILL.md): write or change a recipe
+- [run-recipe](.claude/skills/run-recipe/SKILL.md): convert a recipe and check the store (team only)
+- [catalogue](.claude/skills/catalogue/SKILL.md): crawler config, databrowser, STAC
+
 ## Commands
 
 ```bash
