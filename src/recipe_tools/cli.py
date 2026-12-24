@@ -121,11 +121,27 @@ def _check_append(args: argparse.Namespace) -> int:
 
 
 def _crawler_config(args: argparse.Namespace) -> int:
-    from .crawler import crawler_config
+    from . import crawler
 
     root = args.root.resolve()
     try:
-        text = crawler_config(root, args.recipes, _legacy(root), args.endpoint)
+        if args.discover:
+            import s3fs
+
+            options: dict[str, Any] = {"endpoint_url": args.endpoint}
+            if args.profile:
+                options["profile"] = args.profile
+            fs = s3fs.S3FileSystem(**options)  # keys from the AWS environment
+            exclude = (
+                crawler.excluded_buckets(args.exclude_buckets)
+                if args.exclude_buckets
+                else set()
+            )
+            text = crawler.discovered_config(root, fs, exclude, args.endpoint)
+        else:
+            text = crawler.crawler_config(
+                root, args.recipes, _legacy(root), args.endpoint
+            )
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
@@ -155,12 +171,29 @@ def main(argv: list[str] | None = None) -> int:
         "crawler-config",
         help="write the metadata-crawler config of the stores (one merged file)",
     )
-    crawler.add_argument("recipes", nargs="*", help="recipe names (default: all)")
+    crawler.add_argument(
+        "recipes", nargs="*", help="recipe names (default: all; not with --discover)"
+    )
+    crawler.add_argument(
+        "--discover",
+        action="store_true",
+        help="list all buckets of the endpoint and find every store (needs keys "
+        "in the AWS environment or --profile) instead of reading the recipes",
+    )
+    crawler.add_argument(
+        "--exclude-buckets",
+        type=Path,
+        help="with --discover: file of buckets to leave out, one per line, "
+        "'#' comments (default: none)",
+    )
+    crawler.add_argument("--profile", help="AWS profile for --discover")
     crawler.add_argument("--root", type=Path, default=Path())
     crawler.add_argument(
         "--endpoint",
-        default=os.environ.get("WATERPARK_S3_ENDPOINT", "https://s3.waterpark.dkrz.de"),
-        help="S3 endpoint, read anonymously (default: $WATERPARK_S3_ENDPOINT "
+        default=os.environ.get(
+            "WATERPARK_CRAWL_ENDPOINT", "https://s3.waterpark.dkrz.de"
+        ),
+        help="S3 endpoint of the crawl (default: $WATERPARK_CRAWL_ENDPOINT "
         "or https://s3.waterpark.dkrz.de)",
     )
     crawler.add_argument(

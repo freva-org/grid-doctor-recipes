@@ -7,31 +7,42 @@ description: Make Waterpark stores findable - write the metadata-crawler config 
 
 ## Crawler config
 
-One file for all stores, generated from the recipes:
+One file for all stores. Two ways to find them:
 
 ```bash
+# the crawl (freva-org/waterpark): every store in every bucket
+uv run --extra stores recipes crawler-config --discover \
+    --exclude-buckets excluded-buckets.txt -o crawler.toml
+# offline, from the recipes (CI; no keys)
 uv run recipes crawler-config -o crawler.toml
-uv run recipes crawler-config -o crawler.toml cmorph-cdr nukleus   # only these recipes
+uv run recipes crawler-config -o crawler.toml cmorph-cdr nukleus   # only these
 ```
 
-- Without `-o` the file goes to stdout.
-- The crawler reads anonymously (`anon = true`) through the routed public
-  endpoint `https://s3.waterpark.dkrz.de` (`--endpoint` or
-  `$WATERPARK_S3_ENDPOINT` to change it). The routing table maps the first part
-  of the public path, the store `kind` (observations, reanalysis, regional,
-  global), to the real location. So `root_path` is `s3://<public path>`, e.g.
-  `s3://observations/atmos/gridded/satellite/noaa-cpc/cmorph`, and the file
-  holds no bucket and no keys.
-- The endpoint only allows listings one level at a time (no recursive
-  listings); the crawler walks folder by folder, which works.
-- One section per store; the section name becomes the `dataset` facet. It is
-  the store name without `-wpN`; stores with the same name (NUKLEUS, one per
-  experiment) get the differing path part added
-  (`nukleus-clmcom-btu-ec-earth3-veg-historical`).
-- `root_path` is the product folder, so the crawler's `version_pattern` puts
-  only the highest `wpN` into "latest". Where one folder holds stores of
-  several names (NUKLEUS), `root_path` is the store itself: run the command
-  again after a new `wp`.
+- `--discover` lists the buckets of the endpoint. That needs keys
+  (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, or `--profile`); anonymous
+  listing returns no buckets. Each bucket is walked one level per listing (the
+  endpoint refuses recursive listings), never inside a `*.zarr` entry.
+- `--exclude-buckets FILE`: one bucket per line, `#` comments, blank lines
+  ignored; a missing file is an error. The list lives on main of
+  freva-org/waterpark, which passes its own file. Without the option nothing
+  is left out.
+- The crawler reads anonymously (`anon = true`) through the routed endpoint
+  `https://s3.waterpark.dkrz.de` (`--endpoint` or `$WATERPARK_CRAWL_ENDPOINT`).
+  The routing table maps the bucket, which is the store `kind` (observations,
+  reanalysis, regional, global), to the real location, so `root_path` is
+  `s3://<public path>`. The file holds no keys. Without `-o` it goes to stdout.
+- A kind is a store name without `-wpN` (a name without a version is a kind of
+  its own). The section name is the kind and becomes the `dataset` facet; the
+  same kind in two folders (NUKLEUS, one per experiment) gets the differing
+  folder part added (`nukleus-clmcom-btu-ec-earth3-veg-historical`).
+- `root_path`: the crawler marks the highest `wpN` of each kind among the direct
+  children of the root as latest. A folder with only the versions of one kind
+  is the root of its section, so "all" has every version. A folder with several
+  kinds or other entries would merge them into one dataset, and `glob_pattern`
+  does not help (it is not applied to a store that is a direct child of the
+  root). There each kind gets a section rooted at its highest version; older
+  versions of such a kind are not crawled. A new `wpN` needs no change by hand
+  with `--discover`; the recipe mode must be run again.
 - The dialect (facets, version pattern, time range) is in
   `catalogue/drs-dialect.toml` and is appended to the file.
 - The dialect needs the tree descent of metadata-crawler

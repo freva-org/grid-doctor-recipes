@@ -55,18 +55,30 @@ version next to the old one (`-wp1`, `-wp2`, ...). See
 
 The stores are indexed with
 [metadata-crawler](https://github.com/freva-org/metadata-crawler). One command
-writes its config, one file for all stores:
+writes its config, one file for all stores. The crawl (freva-org/waterpark)
+finds every store in every bucket:
+
+```bash
+uv run --extra stores recipes crawler-config --discover \
+    --exclude-buckets excluded-buckets.txt -o crawler.toml
+```
+
+Listing the buckets needs keys (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+or `--profile`); the crawler itself then reads anonymously through the public
+endpoint `https://s3.waterpark.dkrz.de` (`--endpoint` or
+`$WATERPARK_CRAWL_ENDPOINT` to change it). Its routing table maps the first part
+of the path (the bucket, which is the store `kind`) to the real location. The
+list of buckets to leave out is kept by the crawl, one name per line; without
+`--exclude-buckets` nothing is left out.
+
+Without `--discover` the sections come from the recipes, offline and without
+keys (the CI checks that every store gets one):
 
 ```bash
 uv run recipes crawler-config -o crawler.toml
 ```
 
-The crawler reads anonymously through the public endpoint
-`https://s3.waterpark.dkrz.de` (`--endpoint` or `$WATERPARK_S3_ENDPOINT` to
-change it). Its routing table maps the first part of the public path, the store
-`kind`, to the real location, so `root_path` is `s3://<public path>` and the
-file needs no bucket and no keys. Name recipes to write only those; without
-`-o` the file goes to stdout. The shared dialect is in
+The shared dialect is in
 [catalogue/drs-dialect.toml](catalogue/drs-dialect.toml).
 
 ## Documentation

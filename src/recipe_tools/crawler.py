@@ -1,26 +1,42 @@
-"""Write the metadata-crawler config of the Waterpark stores from the recipes.
+"""Write the metadata-crawler config of the Waterpark stores.
 
-One merged file: a dataset section per store, then the shared dialect
+One merged file: dataset sections, then the shared dialect
 (``catalogue/drs-dialect.toml``). The section name becomes the ``dataset``
-facet of every entry of that store (one STAC collection per store). It is the
-store name without ``-wpN``; where two stores share a name (NUKLEUS: one per
-experiment) the path parts that tell them apart are added.
+facet of every entry crawled from it (one STAC collection per product).
 
-``root_path`` is the product folder that holds the versions
-``<name>-wpN.zarr``, so the crawler puts only the highest wpN into "latest".
-A folder that holds stores of more than one name (NUKLEUS) would be crawled by
-each of its sections, so there ``root_path`` is the store itself (the current
-wpN): run the command again after a new wp.
+Two ways to find the stores:
 
-The crawler reads through the public endpoint, anonymously. Its routing table
-maps the first part of the public path (the store ``kind``: observations,
-reanalysis, regional, global) to the real location, so ``root_path`` is
-``s3://<public path>`` and no bucket or key is needed.
+- from the recipes (default, offline): every ``[[store]]``.
+- ``--discover``: list every bucket of the endpoint (needs keys, from the AWS
+  environment or a profile) except those in ``--exclude-buckets FILE``, and
+  walk each one folder by folder down to the ``*.zarr`` entries. This finds
+  stores without a recipe too. The bucket list is kept by the crawl (on main
+  of freva-org/waterpark), not here; without the option nothing is excluded.
+
+A product (kind) is a store name without its version ``-wpN``; a name without
+a version is a kind of its own. The section name is the kind; where two
+folders hold the same kind (NUKLEUS: one per experiment) the folder parts that
+tell them apart are added.
+
+``root_path``: the crawler marks as latest the highest wpN of each kind among
+the direct children of the root. A folder that holds only the versions of one
+kind is therefore the root of its section, and "all" gets every version. A
+folder with several kinds (or other entries) would merge them into one
+dataset, and ``glob_pattern`` cannot split them (it is not applied to a store
+that is a direct child of the root), so there each kind gets its own section
+rooted at its highest version. Older versions of such kinds are then only
+"latest" in no index and not in "all"; a new wpN needs no change by hand,
+because discovery runs before every crawl.
+
+The crawler reads anonymously through the routed public endpoint: its routing
+table maps the first part of the path (the bucket name, which is the store
+``kind``: observations, reanalysis, regional, global) to the real location.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from collections import defaultdict
 from collections.abc import Iterable
@@ -33,6 +49,7 @@ from .recipe import store_path
 DIALECT = Path("catalogue") / "drs-dialect.toml"
 DRS_FORMAT = "waterpark"
 ENDPOINT = "https://s3.waterpark.dkrz.de"  # routed, anonymous read
+VERSION = re.compile(r"-(?P<version>wp\d+)\.zarr$")  # = the dialect's version_pattern
 
 
 @dataclass(frozen=True)
@@ -49,8 +66,15 @@ class Entry:
 
     @property
     def name(self) -> str:
-        """Return the store name without ``-wpN.zarr``."""
-        return self.path.rsplit("/", 1)[1].rsplit("-wp", 1)[0]
+        """Return the kind: the store name without ``-wpN`` and ``.zarr``."""
+        base = self.path.rsplit("/", 1)[1]
+        return VERSION.sub("", base).removesuffix(".zarr")
+
+    @property
+    def version(self) -> int:
+        """Return N of ``-wpN``, 0 without a version."""
+        match = VERSION.search(self.path)
+        return int(match["version"][2:]) if match else 0
 
 
 def entries(root: Path, recipes: Iterable[str], legacy: set[str]) -> list[Entry]:
@@ -84,32 +108,91 @@ def _section_names(stores: list[Entry]) -> dict[Entry, str]:
             out[same[0]] = name
             continue
         parts = [e.folder.split("/") for e in same]
-        differ = [i for i in range(len(parts[0])) if len({p[i] for p in parts}) > 1]
+        if len({len(p) for p in parts}) == 1:
+            differ = [i for i in range(len(parts[0])) if len({p[i] for p in parts}) > 1]
+        else:  # different depths: the whole folder
+            differ = list(range(max(len(p) for p in parts)))
         for entry, part in zip(same, parts, strict=True):
-            out[entry] = "-".join([name, *(part[i] for i in differ)])
+            out[entry] = "-".join([name, *(part[i] for i in differ if i < len(part))])
     if len(set(out.values())) != len(out):
         raise ValueError("two stores get the same crawler dataset name")
     return out
 
 
+def _section(root: str, endpoint: str) -> dict[str, Any]:
+    return {
+        "root_path": f"s3://{root}",
+        "drs_format": DRS_FORMAT,
+        "fs_type": "s3",
+        "storage_options": {"anon": True, "endpoint_url": endpoint},
+    }
+
+
 def sections(
-    stores: list[Entry], endpoint: str = ENDPOINT
+    stores: list[Entry],
+    endpoint: str = ENDPOINT,
+    others: dict[str, bool] | None = None,
 ) -> dict[str, dict[str, Any]]:
-    """Return the dataset sections of the crawler config."""
-    names_in: dict[str, set[str]] = defaultdict(set)
+    """Return the dataset sections for *stores* (see the module doc).
+
+    *others*: folders that hold entries besides the stores (discovery); their
+    kinds are rooted at the store, never at the folder.
+    """
+    others = others or {}
+    kinds: dict[str, dict[str, list[Entry]]] = defaultdict(lambda: defaultdict(list))
     for entry in stores:
-        names_in[entry.folder].add(entry.name)
+        kinds[entry.folder][entry.name].append(entry)
+    newest: dict[Entry, bool] = {}  # highest version of each kind -> folder root?
+    for folder, by_kind in kinds.items():
+        clean = len(by_kind) == 1 and not others.get(folder, False)
+        for versions in by_kind.values():
+            newest[max(versions, key=lambda e: (e.version, e.path))] = clean
     out = {}
-    for entry, section in _section_names(stores).items():
-        shared = len(names_in[entry.folder]) > 1
-        path = entry.path if shared else entry.folder
-        out[section] = {
-            "root_path": f"s3://{path}",
-            "drs_format": DRS_FORMAT,
-            "fs_type": "s3",
-            "storage_options": {"anon": True, "endpoint_url": endpoint},
-        }
+    for entry, section in _section_names(list(newest)).items():
+        root = entry.folder if newest[entry] else entry.path
+        out[section] = _section(root, endpoint)
     return dict(sorted(out.items()))
+
+
+def excluded_buckets(path: Path) -> set[str]:
+    """Return the bucket names in *path*: one per line, ``#`` starts a comment.
+
+    Blank lines are ignored. A missing file is an error.
+    """
+    if not path.is_file():
+        raise ValueError(f"no bucket list at {path}")
+    names = (line.split("#", 1)[0].strip() for line in path.read_text().splitlines())
+    return {name for name in names if name}
+
+
+def discover(fs: Any, exclude: set[str]) -> tuple[list[Entry], dict[str, bool]]:
+    """Return the stores in all buckets of *fs* but *exclude*, and other folders.
+
+    Walks with one listing per folder (the endpoint refuses recursive
+    listings) and never lists inside a ``*.zarr`` entry. The second value says
+    for each folder with stores whether it holds anything else.
+    """
+    stores: list[Entry] = []
+    others: dict[str, bool] = {}
+    buckets = sorted(str(b["name"]).strip("/") for b in fs.ls("", detail=True))
+    stack = [b for b in buckets if b not in exclude]
+    while stack:
+        folder = stack.pop()
+        found, extra = [], False
+        for item in fs.ls(folder, detail=True, refresh=True):
+            name = str(item["name"]).rstrip("/")
+            if name == folder:
+                continue
+            if name.endswith(".zarr"):
+                found.append(Entry("", name))
+            else:
+                extra = True
+                if item.get("type") == "directory":
+                    stack.append(name)
+        if found:
+            stores += found
+            others[folder] = extra
+    return sorted(stores, key=lambda e: e.path), others
 
 
 def _key(name: str) -> str:
@@ -148,3 +231,14 @@ def crawler_config(
     stores = entries(root, recipes, legacy)
     dialect = (root / DIALECT).read_text("utf-8")
     return render(sections(stores, endpoint), dialect)
+
+
+def discovered_config(
+    root: Path, fs: Any, exclude: set[str], endpoint: str = ENDPOINT
+) -> str:
+    """Return the whole crawler config for the stores found in *fs*."""
+    stores, others = discover(fs, exclude)
+    if not stores:
+        raise ValueError("no stores found: are the keys set?")
+    dialect = (root / DIALECT).read_text("utf-8")
+    return render(sections(stores, endpoint, others), dialect)
