@@ -10,18 +10,20 @@ description: Make Waterpark stores findable - write the metadata-crawler config 
 One file for all stores, generated from the recipes:
 
 ```bash
-uv run recipes crawler-config --bucket "$WATERPARK_BUCKET" -o crawler.toml
+uv run recipes crawler-config -o crawler.toml
 uv run recipes crawler-config -o crawler.toml cmorph-cdr nukleus   # only these recipes
 ```
 
-- `--bucket` defaults to `$WATERPARK_BUCKET`; without either the command
-  fails. `--endpoint` defaults to `$WATERPARK_S3_ENDPOINT`, else
-  `https://s3.dkrz.cloud`. Without `-o` the file goes to stdout.
-- The file holds no credentials. `storage_options` has
-  `key = "{{ env('WATERPARK_S3_KEY') }}"` and
-  `secret = "{{ env('WATERPARK_S3_SECRET') }}"`; the crawler fills them from its
-  environment when it runs. Its jinja escapes HTML, so a secret with `&`, `<`,
-  `>` or quotes would be changed.
+- Without `-o` the file goes to stdout.
+- The crawler reads anonymously (`anon = true`) through the routed public
+  endpoint `https://s3.waterpark.dkrz.de` (`--endpoint` or
+  `$WATERPARK_S3_ENDPOINT` to change it). The routing table maps the first part
+  of the public path, the store `kind` (observations, reanalysis, regional,
+  global), to the real location. So `root_path` is `s3://<public path>`, e.g.
+  `s3://observations/atmos/gridded/satellite/noaa-cpc/cmorph`, and the file
+  holds no bucket and no keys.
+- The endpoint only allows listings one level at a time (no recursive
+  listings); the crawler walks folder by folder, which works.
 - One section per store; the section name becomes the `dataset` facet. It is
   the store name without `-wpN`; stores with the same name (NUKLEUS, one per
   experiment) get the differing path part added

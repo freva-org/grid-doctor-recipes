@@ -12,8 +12,10 @@ A folder that holds stores of more than one name (NUKLEUS) would be crawled by
 each of its sections, so there ``root_path`` is the store itself (the current
 wpN): run the command again after a new wp.
 
-The crawler reads the S3 credentials from the environment
-(``WATERPARK_S3_KEY``, ``WATERPARK_S3_SECRET``) through its jinja ``env()``.
+The crawler reads through the public endpoint, anonymously. Its routing table
+maps the first part of the public path (the store ``kind``: observations,
+reanalysis, regional, global) to the real location, so ``root_path`` is
+``s3://<public path>`` and no bucket or key is needed.
 """
 
 from __future__ import annotations
@@ -30,9 +32,7 @@ from .recipe import store_path
 
 DIALECT = Path("catalogue") / "drs-dialect.toml"
 DRS_FORMAT = "waterpark"
-ENDPOINT = "https://s3.dkrz.cloud"
-KEY = "{{ env('WATERPARK_S3_KEY') }}"
-SECRET = "{{ env('WATERPARK_S3_SECRET') }}"  # noqa: S105  (a template, no secret)
+ENDPOINT = "https://s3.waterpark.dkrz.de"  # routed, anonymous read
 
 
 @dataclass(frozen=True)
@@ -93,7 +93,7 @@ def _section_names(stores: list[Entry]) -> dict[Entry, str]:
 
 
 def sections(
-    stores: list[Entry], bucket: str, endpoint: str = ENDPOINT
+    stores: list[Entry], endpoint: str = ENDPOINT
 ) -> dict[str, dict[str, Any]]:
     """Return the dataset sections of the crawler config."""
     names_in: dict[str, set[str]] = defaultdict(set)
@@ -104,10 +104,10 @@ def sections(
         shared = len(names_in[entry.folder]) > 1
         path = entry.path if shared else entry.folder
         out[section] = {
-            "root_path": f"s3://{bucket}/{path}",
+            "root_path": f"s3://{path}",
             "drs_format": DRS_FORMAT,
             "fs_type": "s3",
-            "storage_options": {"endpoint_url": endpoint, "key": KEY, "secret": SECRET},
+            "storage_options": {"anon": True, "endpoint_url": endpoint},
         }
     return dict(sorted(out.items()))
 
@@ -122,8 +122,8 @@ def render(table: dict[str, dict[str, Any]], dialect: str) -> str:
     lines = [
         "# metadata-crawler config of the Waterpark stores, written by",
         "# `recipes crawler-config` from the recipes. Do not edit; run it again.",
-        "# The crawler reads WATERPARK_S3_KEY and WATERPARK_S3_SECRET from the",
-        "# environment.",
+        "# Anonymous read through the routed public endpoint: the first part of",
+        "# each root_path is the store kind, not a real bucket.",
     ]
     for name, section in table.items():
         key = _key(name)
@@ -142,12 +142,9 @@ def crawler_config(
     root: Path,
     recipes: Iterable[str],
     legacy: set[str],
-    bucket: str,
     endpoint: str = ENDPOINT,
 ) -> str:
     """Return the whole crawler config for *recipes*."""
-    if not bucket:
-        raise ValueError("no bucket: pass --bucket or set WATERPARK_BUCKET")
     stores = entries(root, recipes, legacy)
     dialect = (root / DIALECT).read_text("utf-8")
-    return render(sections(stores, bucket, endpoint), dialect)
+    return render(sections(stores, endpoint), dialect)

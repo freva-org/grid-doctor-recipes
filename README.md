@@ -58,14 +58,15 @@ The stores are indexed with
 writes its config, one file for all stores:
 
 ```bash
-uv run recipes crawler-config --bucket "$WATERPARK_BUCKET" -o crawler.toml
+uv run recipes crawler-config -o crawler.toml
 ```
 
-`--bucket` defaults to `$WATERPARK_BUCKET`, `--endpoint` to
-`$WATERPARK_S3_ENDPOINT` or `https://s3.dkrz.cloud`. Name recipes to write only
-those; without `-o` the file goes to stdout. The file holds no credentials: the
-crawler reads `WATERPARK_S3_KEY` and `WATERPARK_S3_SECRET` from the environment
-when it runs. The shared dialect is in
+The crawler reads anonymously through the public endpoint
+`https://s3.waterpark.dkrz.de` (`--endpoint` or `$WATERPARK_S3_ENDPOINT` to
+change it). Its routing table maps the first part of the public path, the store
+`kind`, to the real location, so `root_path` is `s3://<public path>` and the
+file needs no bucket and no keys. Name recipes to write only those; without
+`-o` the file goes to stdout. The shared dialect is in
 [catalogue/drs-dialect.toml](catalogue/drs-dialect.toml).
 
 ## Documentation

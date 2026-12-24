@@ -125,9 +125,7 @@ def _crawler_config(args: argparse.Namespace) -> int:
 
     root = args.root.resolve()
     try:
-        text = crawler_config(
-            root, args.recipes, _legacy(root), args.bucket or "", args.endpoint
-        )
+        text = crawler_config(root, args.recipes, _legacy(root), args.endpoint)
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
@@ -160,14 +158,10 @@ def main(argv: list[str] | None = None) -> int:
     crawler.add_argument("recipes", nargs="*", help="recipe names (default: all)")
     crawler.add_argument("--root", type=Path, default=Path())
     crawler.add_argument(
-        "--bucket",
-        default=os.environ.get("WATERPARK_BUCKET"),
-        help="S3 bucket (default: $WATERPARK_BUCKET)",
-    )
-    crawler.add_argument(
         "--endpoint",
-        default=os.environ.get("WATERPARK_S3_ENDPOINT", "https://s3.dkrz.cloud"),
-        help="S3 endpoint (default: $WATERPARK_S3_ENDPOINT or https://s3.dkrz.cloud)",
+        default=os.environ.get("WATERPARK_S3_ENDPOINT", "https://s3.waterpark.dkrz.de"),
+        help="S3 endpoint, read anonymously (default: $WATERPARK_S3_ENDPOINT "
+        "or https://s3.waterpark.dkrz.de)",
     )
     crawler.add_argument(
         "-o", "--output", type=Path, help="file to write (default: stdout)"

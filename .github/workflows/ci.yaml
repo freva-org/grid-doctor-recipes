@@ -31,7 +31,7 @@ jobs:
             echo "::error file=catalogue/drs-dialect.toml::the crawler dialect is missing or empty"
             exit 1
           }
-          uv run recipes crawler-config --bucket ci-placeholder -o "$RUNNER_TEMP/crawler.toml"
+          uv run recipes crawler-config -o "$RUNNER_TEMP/crawler.toml"
           uv run python - "$RUNNER_TEMP/crawler.toml" <<'PY'
           import sys, tomllib
           from pathlib import Path
