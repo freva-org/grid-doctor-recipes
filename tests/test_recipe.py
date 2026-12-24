@@ -11,6 +11,7 @@ from recipe_tools.recipe import (
     check_change,
     check_recipe,
     finest_level,
+    run_options,
     store_path,
 )
 
@@ -234,3 +235,83 @@ def test_cli(repo, capsys):
 
 def test_repository_passes():
     assert main(["check", "--root", str(ROOT)]) == 0
+
+
+RUN = """
+[run]
+provider = "Example"
+task_workers = 4
+keepbits = { pr = 7 }
+check_vars = { "30min/mean" = ["pr"] }
+
+[run.time]
+"30min/mean" = ["1998-01-01T00:00", "2025-12-31T23:30"]
+"mon/mean" = ["1998-01-01", "2025-12-01"]
+"""
+
+
+def with_run(tmp_path: Path) -> Path:
+    folder = edited(tmp_path, "schema = 1", "schema = 1")
+    path = folder / "recipe.toml"
+    path.write_text(path.read_text() + RUN)
+    return folder
+
+
+def test_run_table_is_fine(tmp_path):
+    report = check_recipe(with_run(tmp_path))
+    assert report.errors == []
+    assert report.warnings == []
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "message"),
+    [
+        ("task_workers = 4", "task_worker = 4", "does not know 'task_worker'"),
+        ("task_workers = 4", "task_workers = 0", "at least 1"),
+        ("task_workers = 4", "task_steps = 100", "multiple of 16"),
+        ("task_workers = 4", "task_steps = 128\nshard_steps = 48", "divide"),
+        ("pr = 7", "pr = 4", "7 to 23 bits"),
+        ('"30min/mean" = ["pr"]', '"1hr/mean" = ["pr"]', "not a group"),
+        ('["1998-01-01", "2025-12-01"]', '["1998-01-01"]', "two times"),
+        ('["1998-01-01", "2025-12-01"]', '["2026-01-01", "2025-12-01"]', "ends before"),
+        ('["1998-01-01", "2025-12-01"]', '["soon", "2025-12-01"]', "two times"),
+        ('"mon/mean" = ["1998-01-01", "2025-12-01"]\n', "", "needs a time range"),
+        ('provider = "Example"', 'auth = "password"', "'auth' must be one of"),
+        ('provider = "Example"', 'template_start = "never"', "not a time"),
+        ('provider = "Example"', "sparse_block_level = 11", "finer than"),
+    ],
+)
+def test_run_mistakes_are_found(tmp_path, old, new, message):
+    folder = edited(tmp_path, "schema = 1", "schema = 1")
+    path = folder / "recipe.toml"
+    assert old in RUN
+    path.write_text(path.read_text() + RUN.replace(old, new))
+    report = check_recipe(folder)
+    assert any(message in error for error in report.errors), report.errors
+
+
+def test_store_run_overrides_top(tmp_path):
+    folder = edited(tmp_path, "schema = 1", "schema = 1")
+    path = folder / "recipe.toml"
+    text = path.read_text() + RUN.replace(
+        '"mon/mean" = ["1998-01-01", "2025-12-01"]\n', ""
+    )
+    store = '[store.run.time]\n"mon/mean" = ["1998-01-01", "2025-12-01"]\n'
+    text = text.replace("[store.facets]", store + "\n[store.facets]")
+    path.write_text(text)
+    assert check_recipe(folder).errors == []
+    data = tomllib.loads(text)
+    options = run_options(data, data["store"][0])
+    assert set(options["time"]) == {"30min/mean", "mon/mean"}
+    assert options["task_workers"] == 4
+
+
+def test_sum_and_domain(tmp_path):
+    folder = edited(tmp_path, '"30min/mean"', '"day/sum"')
+    path = folder / "recipe.toml"
+    path.write_text(
+        path.read_text().replace(
+            'level_type = "2d"', 'level_type = "2d"\ndomain = "CEU-3"'
+        )
+    )
+    assert check_recipe(folder).errors == []

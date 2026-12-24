@@ -62,9 +62,40 @@ What people search for, written the way they know it: `NOAA-CPC`, not
 | `level_type` | `2d`, `ml` (model levels), `pl` (pressure levels), or a list |
 | `bbox` | four floats: lon min, lon max, lat min, lat max |
 | `ensemble` | model runs only |
-| `driving_model`, `rcm_name`, `rcm_version` | regional runs only |
+| `driving_model`, `rcm_name`, `rcm_version`, `domain` | regional runs only (`domain` as CORDEX writes it, e.g. `CEU-3`) |
 
 All other attributes in the store follow from these fields.
+
+### `[run]` (optional)
+
+What the conversion program needs besides the description of the store. A
+`[run]` table at the top level holds the options of all stores; a `[store.run]`
+table in one `[[store]]` adds to them or replaces them for that store. Tables
+(`time`, `keepbits`, ...) are merged key by key. A recipe without any `[run]`
+is still a valid proposal; once there is one, every group of a gridded store
+needs its time range.
+
+| Field | Meaning |
+|---|---|
+| `time` | per group: first and last time step, e.g. `"30min/mean" = ["1998-01-01T00:00", "2025-12-31T23:30"]`. Not for `fx/point` |
+| `provider` | short name of the provider in the statement that the store is derived data (`NOAA`, `NASA`) |
+| `derived_note` | one more sentence for that statement, e.g. a source note the licence asks for |
+| `attrs` | more global attributes, e.g. `download_note`; also replaces a derived one (`title`, `project`) |
+| `check_vars` | per group: variables whose global mean the program compares with the source |
+| `level_type` | per group, if it differs from the store's `level_type` facet |
+| `keepbits` | per variable: mantissa bits kept by bit rounding, 7 to 23. Variables not listed stay lossless |
+| `keepbits_default` | bits for time-dependent variables not in `keepbits` |
+| `auth` | login for downloads: `earthdata` (`~/.netrc`) or `earthdata-token` |
+| `download_threads` | parallel downloads per process (default 8); lower it for servers that refuse many connections |
+| `host_limits` | per host: at most this many requests at once per process |
+| `task_workers`, `task_processes` | write tasks at once per process (threads) and processes per job |
+| `task_steps` | time steps per write task, a multiple of 16 (default 16) |
+| `shard_steps`, `shard_steps_finest` | time steps per shard (default 16), and at the finest level; must divide `task_steps` |
+| `template_start` | time of the steps the program reads to learn the structure, if the first steps are hard to get |
+| `sparse_block_level` | regional stores: keep only the cells of the level-N blocks the domain touches, levels finest to N |
+
+Never put keys, passwords or personal paths in `[run]`. Where the store is
+written to and where downloads are kept is given when the program runs.
 
 ## `recipe.py`
 
