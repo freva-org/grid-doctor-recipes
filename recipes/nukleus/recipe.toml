@@ -1,0 +1,1853 @@
+# One store per simulation (institute, driving model, experiment). The [[store]]
+# blocks were generated from the archive index (variables, groups, time ranges,
+# global attributes of the files); see README.md.
+schema = 1
+
+[recipe]
+name = "nukleus"
+title = "NUKLEUS CEU-3 regional climate simulations on HEALPix (regional, sparse)"
+status = "draft"                  # the production run is still going
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "NUKLEUS CEU-3 regional climate simulations (CORDEX style, rotated pole 0.0275 deg, about 3 km over Germany), CMOR-rewritten archive of the NUKLEUS project"
+institution = "NUKLEUS project: CLMcom-BTU, CLMcom-Hereon, CLMcom-KIT, GERICS"
+url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3"
+references = "https://clm-community.eu/"
+citation = "Per simulation, from the 'comment' attribute of the source files (store attribute 'citation')"
+resolution_deg = 0.0275
+
+[licence]
+spdx = "CC-BY-4.0"
+name = "Creative Commons Attribution 4.0 International"
+url = "https://creativecommons.org/licenses/by/4.0/"
+conditions = "CC BY 4.0 (inclusion in Waterpark agreed with the NUKLEUS project lead). Driving CMIP6 data: CC BY 4.0, see https://pcmdi.llnl.gov/CMIP6/TermsOfUse."
+
+[run]
+task_steps = 128                  # fewer S3 objects; the source chunks hold 219 hourly steps
+shard_steps = 128                 # levels 10..4: 128 x 65536 cells = 32 MiB
+shard_steps_finest = 32           # level 11: 32 x 262144 cells = 32 MiB
+task_workers = 1                  # a 128-step task is large: parallel inside it
+task_processes = 12               # decompressing the sources is the cost
+download_threads = 16             # files are local: parallel opens only
+sparse_block_level = 4            # store whole level-4 blocks touched by the domain
+keepbits_default = 7
+
+[run.attrs]
+project = "NUKLEUS"
+product = "CEU-3"
+
+[run.keepbits]                    # max(xbitinfo at 99.9 %, 7), 6 runs of 4 institutes
+
+CAPEmax = 7
+CINmax = 7
+Wind100m = 7
+Wind250m = 7
+Wind500m = 8
+Wind50m = 7
+Winddir100m = 7
+Winddir250m = 7
+Winddir500m = 7
+Winddir50m = 7
+cape = 7
+capemax = 7
+cin = 7
+cinmax = 7
+clh = 7
+clivi = 7
+cll = 7
+clm = 7
+clt = 10
+clwvi = 7
+evspsbl = 7
+evspsblpot = 7
+hfls = 7
+hfss = 7
+hur300 = 8
+hur500 = 8
+hur700 = 8
+hur950 = 13
+hurs = 9
+hus1000 = 8
+hus200 = 8
+hus250 = 7
+hus300 = 8
+hus400 = 8
+hus500 = 8
+hus600 = 8
+hus700 = 8
+hus850 = 8
+hus925 = 8
+hus950 = 8
+huss = 8
+lai = 7
+mrfso = 7
+mrfsol = 7
+mrfsos = 7
+mrro = 7
+mrros = 7
+mrsfl = 7
+mrso = 7
+mrsol = 7
+mrsos = 7
+od550aer = 8
+plantFrac = 7
+pr = 7
+prc = 7
+prhmax = 7
+prsn = 14
+prw = 9
+ps = 14
+psl = 15
+pvap = 8
+rlds = 9
+rlus = 13
+rlut = 9
+rootd = 7
+rsds = 8
+rsdsdir = 8
+rsdt = 19
+rsus = 8
+rsut = 7
+sfcWind = 7
+sfcWinddir = 8
+sfcWindmax = 7
+siconca = 7
+sit = 7
+snc = 7
+snd = 7
+snm = 7
+snw = 7
+sund = 10
+ta1000 = 13
+ta200 = 13
+ta250 = 14
+ta300 = 14
+ta400 = 14
+ta500 = 15
+ta600 = 15
+ta700 = 14
+ta850 = 13
+ta925 = 13
+ta950 = 13
+tas = 12
+tasmax = 12
+tasmin = 12
+tauu = 7
+tauv = 7
+tdps = 13
+ts = 13
+tsi = 7
+tskin = 12
+tsl = 12
+tsns = 11
+ua1000 = 7
+ua100m = 7
+ua200 = 9
+ua250 = 8
+ua250m = 7
+ua300 = 8
+ua400 = 7
+ua500 = 8
+ua500m = 7
+ua50m = 7
+ua600 = 8
+ua700 = 8
+ua850 = 7
+ua925 = 7
+ua950 = 7
+uas = 7
+va1000 = 7
+va100m = 7
+va200 = 9
+va250 = 8
+va250m = 7
+va300 = 9
+va400 = 8
+va500 = 8
+va500m = 7
+va50m = 7
+va600 = 8
+va700 = 7
+va850 = 7
+va925 = 7
+va950 = 7
+vas = 7
+wa1000 = 7
+wa200 = 7
+wa250 = 7
+wa300 = 7
+wa400 = 7
+wa500 = 7
+wa600 = 7
+wa700 = 7
+wa850 = 7
+wa925 = 7
+wa950 = 7
+wsgsmax = 7
+z0 = 7
+zg1000 = 10
+zg200 = 16
+zg250 = 16
+zg300 = 16
+zg400 = 13
+zg500 = 15
+zg600 = 14
+zg700 = 13
+zg850 = 13
+zg925 = 12
+zg950 = 12
+zmla = 11
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-clmcom-btu-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of CLMcom-BTU driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/EC-Earth-Consortium-EC-Earth3-Veg/historical"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"3hr/point" = ["1961-01-01T00:00", "1990-12-31T21:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp245-gwl2k"
+name = "nukleus-clmcom-btu-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp245-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp245-GWL2K run of CLMcom-BTU driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/EC-Earth-Consortium-EC-Earth3-Veg/ssp245-GWL2K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2026-01-01T00:00", "2055-12-31T23:00"]
+"1hr/mean" = ["2026-01-01T00:00", "2055-12-31T23:00"]
+"1hr/point" = ["2026-01-01T00:00", "2055-12-31T23:00"]
+"3hr/point" = ["2026-01-01T00:00", "2055-12-31T21:00"]
+"6hr/mean" = ["2026-01-01T00:00", "2055-12-31T18:00"]
+"6hr/point" = ["2026-01-01T00:00", "2055-12-31T18:00"]
+"day/mean" = ["2026-01-01T00:00", "2055-12-31T00:00"]
+"mon/mean" = ["2026-01-01T00:00", "2055-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp245-gwl3k"
+name = "nukleus-clmcom-btu-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp245-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp245-GWL3K run of CLMcom-BTU driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/EC-Earth-Consortium-EC-Earth3-Veg/ssp245-GWL3K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2062-01-01T00:00", "2091-12-31T23:00"]
+"1hr/mean" = ["2062-01-01T00:00", "2091-12-31T23:00"]
+"1hr/point" = ["2062-01-01T00:00", "2091-12-31T23:00"]
+"3hr/point" = ["2062-01-01T00:00", "2091-12-31T21:00"]
+"6hr/mean" = ["2062-01-01T00:00", "2091-12-31T18:00"]
+"6hr/point" = ["2062-01-01T00:00", "2091-12-31T18:00"]
+"day/mean" = ["2062-01-01T00:00", "2091-12-31T00:00"]
+"mon/mean" = ["2062-01-01T00:00", "2091-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-clmcom-btu-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of CLMcom-BTU driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/EC-Earth-Consortium-EC-Earth3-Veg/ssp370-GWL2K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2024-01-01T00:00", "2053-12-31T23:00"]
+"1hr/mean" = ["2024-01-01T00:00", "2053-12-31T23:00"]
+"1hr/point" = ["2024-01-01T00:00", "2053-12-31T23:00"]
+"3hr/point" = ["2024-01-01T00:00", "2053-12-31T21:00"]
+"6hr/mean" = ["2024-01-01T00:00", "2053-12-31T18:00"]
+"6hr/point" = ["2024-01-01T00:00", "2053-12-31T18:00"]
+"day/mean" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"mon/mean" = ["2024-01-01T00:00", "2053-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-clmcom-btu-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of CLMcom-BTU driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/EC-Earth-Consortium-EC-Earth3-Veg/ssp370-GWL3K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2047-01-01T00:00", "2076-12-31T23:00"]
+"1hr/mean" = ["2047-01-01T00:00", "2076-12-31T23:00"]
+"1hr/point" = ["2047-01-01T00:00", "2076-12-31T23:00"]
+"3hr/point" = ["2047-01-01T00:00", "2076-12-31T21:00"]
+"6hr/mean" = ["2047-01-01T00:00", "2076-12-31T18:00"]
+"6hr/point" = ["2047-01-01T00:00", "2076-12-31T18:00"]
+"day/mean" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"mon/mean" = ["2047-01-01T00:00", "2076-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp585-gwl2k"
+name = "nukleus-clmcom-btu-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp585-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp585-GWL2K run of CLMcom-BTU driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/EC-Earth-Consortium-EC-Earth3-Veg/ssp585-GWL2K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2019-01-01T00:00", "2048-12-31T23:00"]
+"1hr/mean" = ["2019-01-01T00:00", "2048-12-31T23:00"]
+"1hr/point" = ["2019-01-01T00:00", "2048-12-31T23:00"]
+"3hr/point" = ["2019-01-01T00:00", "2048-12-31T21:00"]
+"6hr/mean" = ["2019-01-01T00:00", "2048-12-31T18:00"]
+"6hr/point" = ["2019-01-01T00:00", "2048-12-31T18:00"]
+"day/mean" = ["2019-01-01T00:00", "2048-12-31T00:00"]
+"mon/mean" = ["2019-01-01T00:00", "2048-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp585-gwl3k"
+name = "nukleus-clmcom-btu-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp585-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp585-GWL3K run of CLMcom-BTU driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/EC-Earth-Consortium-EC-Earth3-Veg/ssp585-GWL3K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2040-01-01T00:00", "2069-12-31T23:00"]
+"1hr/mean" = ["2040-01-01T00:00", "2069-12-31T23:00"]
+"1hr/point" = ["2040-01-01T00:00", "2069-12-31T23:00"]
+"3hr/point" = ["2040-01-01T00:00", "2069-12-31T21:00"]
+"6hr/mean" = ["2040-01-01T00:00", "2069-12-31T18:00"]
+"6hr/point" = ["2040-01-01T00:00", "2069-12-31T18:00"]
+"day/mean" = ["2040-01-01T00:00", "2069-12-31T00:00"]
+"mon/mean" = ["2040-01-01T00:00", "2069-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "evaluation"
+name = "nukleus-clmcom-btu-era5"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-4-clm1"
+experiment = "evaluation"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "ECMWF-ERA5"
+ensemble = "r1i1p1"
+rcm_name = "CLMcom-BTU-ICON-2-6-4-clm1"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 evaluation run of CLMcom-BTU driven by ECMWF-ERA5 on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-4-clm1"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/ECMWF-ERA5/evaluation"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2005-01-01T00:00", "2014-12-31T23:00"]
+"1hr/mean" = ["2005-01-01T00:00", "2014-12-31T23:00"]
+"1hr/point" = ["2005-01-01T00:00", "2014-12-31T23:00"]
+"3hr/point" = ["2005-01-01T00:00", "2014-12-31T21:00"]
+"6hr/mean" = ["2005-01-01T00:00", "2014-12-31T18:00"]
+"6hr/point" = ["2005-01-01T00:00", "2014-12-31T18:00"]
+"day/max" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"day/mean" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"day/min" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"day/sum" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"mon/mean" = ["2005-01-01T00:00", "2014-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-clmcom-btu-miroc6"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of CLMcom-BTU driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/MIROC-MIROC6/historical"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"3hr/point" = ["1961-01-01T00:00", "1990-12-31T21:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-clmcom-btu-miroc6"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of CLMcom-BTU driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/MIROC-MIROC6/ssp370-GWL2K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2038-01-01T00:00", "2067-12-31T23:00"]
+"1hr/mean" = ["2038-01-01T00:00", "2067-12-31T23:00"]
+"1hr/point" = ["2038-01-01T00:00", "2067-12-31T23:00"]
+"3hr/point" = ["2038-01-01T00:00", "2067-12-31T21:00"]
+"6hr/mean" = ["2038-01-01T00:00", "2067-12-31T18:00"]
+"6hr/point" = ["2038-01-01T00:00", "2067-12-31T18:00"]
+"day/mean" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"mon/mean" = ["2038-01-01T00:00", "2067-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-clmcom-btu-miroc6"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of CLMcom-BTU driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/MIROC-MIROC6/ssp370-GWL3K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2070-01-01T00:00", "2099-12-31T23:00"]
+"1hr/mean" = ["2070-01-01T00:00", "2099-12-31T23:00"]
+"1hr/point" = ["2070-01-01T00:00", "2099-12-31T23:00"]
+"3hr/point" = ["2070-01-01T00:00", "2099-12-31T21:00"]
+"6hr/mean" = ["2070-01-01T00:00", "2099-12-31T18:00"]
+"6hr/point" = ["2070-01-01T00:00", "2099-12-31T18:00"]
+"day/mean" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"mon/mean" = ["2070-01-01T00:00", "2099-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-clmcom-btu-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of CLMcom-BTU driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/MPI-M-MPI-ESM1-2-HR/historical"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"3hr/point" = ["1961-01-01T00:00", "1990-12-31T21:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-clmcom-btu-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of CLMcom-BTU driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/MPI-M-MPI-ESM1-2-HR/ssp370-GWL2K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2037-01-01T00:00", "2066-12-31T23:00"]
+"1hr/mean" = ["2037-01-01T00:00", "2066-12-31T23:00"]
+"1hr/point" = ["2037-01-01T00:00", "2066-12-31T23:00"]
+"3hr/point" = ["2037-01-01T00:00", "2066-12-31T21:00"]
+"6hr/mean" = ["2037-01-01T00:00", "2066-12-31T18:00"]
+"6hr/point" = ["2037-01-01T00:00", "2066-12-31T18:00"]
+"day/mean" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"mon/mean" = ["2037-01-01T00:00", "2066-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-clmcom-btu-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/mean", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-BTU"
+model = "CLMcom-BTU-ICON-2-6-5-rc"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-BTU-ICON-2-6-5-rc"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-BTU"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of CLMcom-BTU driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "CLMcom-BTU-ICON-2-6-5-rc"
+institution = "Source: Chair of Atmospheric Processes, BTU Cottbus-Senftenberg, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-BTU/MPI-M-MPI-ESM1-2-HR/ssp370-GWL3K"
+citation = "NUKLEUS Evaluation using RCM ICON-CLM performed by BTU Cottbus-Senftenberg in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2066-01-01T00:00", "2095-12-31T23:00"]
+"1hr/mean" = ["2066-01-01T00:00", "2095-12-31T23:00"]
+"1hr/point" = ["2066-01-01T00:00", "2095-12-31T23:00"]
+"3hr/point" = ["2066-01-01T00:00", "2095-12-31T21:00"]
+"6hr/mean" = ["2066-01-01T00:00", "2095-12-31T18:00"]
+"6hr/point" = ["2066-01-01T00:00", "2095-12-31T18:00"]
+"day/mean" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"mon/mean" = ["2066-01-01T00:00", "2095-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "evaluation"
+name = "nukleus-clmcom-hereon-era5"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/max", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/max", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-Hereon"
+model = "CLMcom-Hereon-CCLM-6-0-clm1"
+experiment = "evaluation"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "ECMWF-ERA5"
+ensemble = "r1i1p1"
+rcm_name = "CLMcom-Hereon-CCLM-6-0-clm1"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-Hereon"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 evaluation run of CLMcom-Hereon driven by ECMWF-ERA5 on HEALPix (regional, sparse)"
+source = "CLMcom-Hereon-CCLM-6-0-clm1"
+institution = "Source: Regional atmospheric modelling, KS Institute, HEREON Geesthacht, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-Hereon/ECMWF-ERA5/evaluation"
+citation = "NUKLEUS Evaluation using COSMO-CLM performed by Hereon in collaboration with the CLM-Community and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2005-01-01T00:00", "2015-12-31T23:00"]
+"1hr/mean" = ["2005-01-01T00:00", "2015-12-31T23:00"]
+"1hr/point" = ["2005-01-01T00:00", "2015-12-31T23:00"]
+"3hr/point" = ["2005-01-01T00:00", "2015-12-31T21:00"]
+"6hr/max" = ["2005-01-01T00:00", "2015-12-31T18:00"]
+"6hr/mean" = ["2005-01-01T00:00", "2015-12-31T18:00"]
+"6hr/point" = ["2005-01-01T00:00", "2015-12-31T18:00"]
+"day/max" = ["2005-01-01T00:00", "2015-12-31T00:00"]
+"day/mean" = ["2005-01-01T00:00", "2015-12-31T00:00"]
+"day/min" = ["2005-01-01T00:00", "2015-12-31T00:00"]
+"day/sum" = ["2005-01-01T00:00", "2015-12-31T00:00"]
+"mon/max" = ["2005-01-01T00:00", "2015-12-01T00:00"]
+"mon/mean" = ["2005-01-01T00:00", "2015-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-clmcom-hereon-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/max", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-Hereon"
+model = "CLMcom-Hereon-CCLM-6-0-clm2"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-Hereon-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-Hereon"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of CLMcom-Hereon driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "CLMcom-Hereon-CCLM-6-0-clm2"
+institution = "Source: Institute of Coastal Systems - Analysis and Modeling, Helmholtz-Zentrum Hereon, Geesthacht, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-Hereon/MPI-M-MPI-ESM1-2-HR/historical"
+citation = "NUKLEUS Simulation using COSMO-CLM performed by Hereon in collaboration with the CLM-Community and EURO-CORDEX."
+
+[store.run.time]
+"1hr/max" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"3hr/point" = ["1961-01-01T00:00", "1990-12-31T21:00"]
+"6hr/max" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/max" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/min" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/sum" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-clmcom-hereon-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/max", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-Hereon"
+model = "CLMcom-Hereon-CCLM-6-0-clm2"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-Hereon-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-Hereon"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of CLMcom-Hereon driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "CLMcom-Hereon-CCLM-6-0-clm2"
+institution = "Source: Institute of Coastal Systems - Analysis and Modeling, Helmholtz-Zentrum Hereon, Geesthacht, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-Hereon/MPI-M-MPI-ESM1-2-HR/ssp370-GWL2K"
+citation = "NUKLEUS Simulation using COSMO-CLM performed by Hereon in collaboration with the CLM-Community and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2037-01-01T00:00", "2066-12-31T23:00"]
+"1hr/mean" = ["2037-01-01T00:00", "2066-12-31T23:00"]
+"1hr/point" = ["2037-01-01T00:00", "2066-12-31T23:00"]
+"3hr/point" = ["2037-01-01T00:00", "2066-12-31T21:00"]
+"6hr/max" = ["2037-01-01T00:00", "2066-12-31T18:00"]
+"6hr/mean" = ["2037-01-01T00:00", "2066-12-31T18:00"]
+"6hr/point" = ["2037-01-01T00:00", "2066-12-31T18:00"]
+"day/max" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"day/mean" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"day/min" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"day/sum" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"mon/mean" = ["2037-01-01T00:00", "2066-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-clmcom-hereon-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/max", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-Hereon"
+model = "CLMcom-Hereon-CCLM-6-0-clm2"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-Hereon-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-Hereon"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of CLMcom-Hereon driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "CLMcom-Hereon-CCLM-6-0-clm2"
+institution = "Source: Institute of Coastal Systems - Analysis and Modeling, Helmholtz-Zentrum Hereon, Geesthacht, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "https://clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-Hereon/MPI-M-MPI-ESM1-2-HR/ssp370-GWL3K"
+citation = "NUKLEUS Simulation using COSMO-CLM performed by Hereon in collaboration with the CLM-Community and EURO-CORDEX"
+
+[store.run.time]
+"1hr/max" = ["2066-01-01T00:00", "2095-12-31T23:00"]
+"1hr/mean" = ["2066-01-01T00:00", "2095-12-31T23:00"]
+"1hr/point" = ["2066-01-01T00:00", "2095-12-31T23:00"]
+"3hr/point" = ["2066-01-01T00:00", "2095-12-31T21:00"]
+"6hr/max" = ["2066-01-01T00:00", "2095-12-31T18:00"]
+"6hr/mean" = ["2066-01-01T00:00", "2095-12-31T18:00"]
+"6hr/point" = ["2066-01-01T00:00", "2095-12-31T18:00"]
+"day/max" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"day/mean" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"day/min" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"day/sum" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"mon/mean" = ["2066-01-01T00:00", "2095-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-clmcom-kit-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/max", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-KIT"
+model = "CLMcom-KIT-CCLM-6-0-clm2"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-KIT-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-KIT"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of CLMcom-KIT driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-KIT-CCLM-6-0-clm2"
+institution = "Source: Institute for Meteorology and Climate Research (IMK-TRO), Karlsruhe Institute of Technology (KIT), Karlsruhe, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-KIT/EC-Earth-Consortium-EC-Earth3-Veg/historical"
+citation = "\"Please use the following reference for this climate data: NUKLEUS climate simulations using RCM COSMO-CLM performed by KIT Karlsruhe in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX\""
+
+[store.run.time]
+"1hr/max" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"3hr/point" = ["1961-01-01T00:00", "1990-12-31T21:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/max" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/min" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/sum" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/max" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-clmcom-kit-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/max", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-KIT"
+model = "CLMcom-KIT-CCLM-6-0-clm2"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-KIT-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-KIT"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of CLMcom-KIT driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-KIT-CCLM-6-0-clm2"
+institution = "Source: Institute for Meteorology and Climate Research (IMK-TRO), Karlsruhe Institute of Technology (KIT), Karlsruhe, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-KIT/EC-Earth-Consortium-EC-Earth3-Veg/ssp370-GWL2K"
+citation = "\"Please use the following reference for this climate data: NUKLEUS climate simulations using RCM COSMO-CLM performed by KIT Karlsruhe in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX\""
+
+[store.run.time]
+"1hr/max" = ["2024-01-01T00:00", "2053-12-31T23:00"]
+"1hr/mean" = ["2024-01-01T00:00", "2053-12-31T23:00"]
+"1hr/point" = ["2024-01-01T00:00", "2053-12-31T23:00"]
+"3hr/point" = ["2024-01-01T00:00", "2053-12-31T21:00"]
+"6hr/mean" = ["2024-01-01T00:00", "2053-12-31T18:00"]
+"6hr/point" = ["2024-01-01T00:00", "2053-12-31T18:00"]
+"day/max" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"day/mean" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"day/min" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"day/sum" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"mon/max" = ["2024-01-01T00:00", "2053-12-01T00:00"]
+"mon/mean" = ["2024-01-01T00:00", "2053-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-clmcom-kit-ec-earth3-veg"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/max", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-KIT"
+model = "CLMcom-KIT-CCLM-6-0-clm2"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-KIT-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-KIT"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of CLMcom-KIT driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "CLMcom-KIT-CCLM-6-0-clm2"
+institution = "Source: Institute for Meteorology and Climate Research (IMK-TRO), Karlsruhe Institute of Technology (KIT), Karlsruhe, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-KIT/EC-Earth-Consortium-EC-Earth3-Veg/ssp370-GWL3K"
+citation = "\"Please use the following reference for this climate data: NUKLEUS climate simulations using RCM COSMO-CLM performed by KIT Karlsruhe in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX\""
+
+[store.run.time]
+"1hr/max" = ["2047-01-01T00:00", "2076-12-31T23:00"]
+"1hr/mean" = ["2047-01-01T00:00", "2076-12-31T23:00"]
+"1hr/point" = ["2047-01-01T00:00", "2076-12-31T23:00"]
+"3hr/point" = ["2047-01-01T00:00", "2076-12-31T21:00"]
+"6hr/mean" = ["2047-01-01T00:00", "2076-12-31T18:00"]
+"6hr/point" = ["2047-01-01T00:00", "2076-12-31T18:00"]
+"day/max" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"day/mean" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"day/min" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"day/sum" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"mon/max" = ["2047-01-01T00:00", "2076-12-01T00:00"]
+"mon/mean" = ["2047-01-01T00:00", "2076-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-clmcom-kit-miroc6"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/max", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-KIT"
+model = "CLMcom-KIT-CCLM-6-0-clm2"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-KIT-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-KIT"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of CLMcom-KIT driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "CLMcom-KIT-CCLM-6-0-clm2"
+institution = "Source: Institute for Meteorology and Climate Research (IMK-TRO), Karlsruhe Institute of Technology (KIT), Karlsruhe, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-KIT/MIROC-MIROC6/historical"
+citation = "\"Please use the following reference for this climate data: NUKLEUS climate simulations using RCM COSMO-CLM performed by KIT Karlsruhe in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX\""
+
+[store.run.time]
+"1hr/max" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"3hr/point" = ["1961-01-01T00:00", "1990-12-31T21:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/max" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/min" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/sum" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/max" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-clmcom-kit-miroc6"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/max", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-KIT"
+model = "CLMcom-KIT-CCLM-6-0-clm2"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-KIT-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-KIT"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of CLMcom-KIT driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "CLMcom-KIT-CCLM-6-0-clm2"
+institution = "Source: Institute for Meteorology and Climate Research (IMK-TRO), Karlsruhe Institute of Technology (KIT), Karlsruhe, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-KIT/MIROC-MIROC6/ssp370-GWL2K"
+citation = "\"Please use the following reference for this climate data: NUKLEUS climate simulations using RCM COSMO-CLM performed by KIT Karlsruhe in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX\""
+
+[store.run.time]
+"1hr/max" = ["2038-01-01T00:00", "2067-12-31T23:00"]
+"1hr/mean" = ["2038-01-01T00:00", "2067-12-31T23:00"]
+"1hr/point" = ["2038-01-01T00:00", "2067-12-31T23:00"]
+"3hr/point" = ["2038-01-01T00:00", "2067-12-31T21:00"]
+"6hr/mean" = ["2038-01-01T00:00", "2067-12-31T18:00"]
+"6hr/point" = ["2038-01-01T00:00", "2067-12-31T18:00"]
+"day/max" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"day/mean" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"day/min" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"day/sum" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"mon/max" = ["2038-01-01T00:00", "2067-12-01T00:00"]
+"mon/mean" = ["2038-01-01T00:00", "2067-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-clmcom-kit-miroc6"
+wp = 1
+groups = ["1hr/max", "1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/max", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "CLMcom-KIT"
+model = "CLMcom-KIT-CCLM-6-0-clm2"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "CLMcom-KIT-CCLM-6-0-clm2"
+rcm_version = "nukleus-x2yn2-v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "CLMcom-KIT"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of CLMcom-KIT driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "CLMcom-KIT-CCLM-6-0-clm2"
+institution = "Source: Institute for Meteorology and Climate Research (IMK-TRO), Karlsruhe Institute of Technology (KIT), Karlsruhe, Germany, in collaboration with the CLM-Community; converted at DKRZ"
+references = "http://cordex.clm-community.eu/"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/CLMcom-KIT/MIROC-MIROC6/ssp370-GWL3K"
+citation = "\"Please use the following reference for this climate data: NUKLEUS climate simulations using RCM COSMO-CLM performed by KIT Karlsruhe in collaboration with the CLM-Community, the NUKLEUS project and EURO-CORDEX\""
+
+[store.run.time]
+"1hr/max" = ["2070-01-01T00:00", "2099-12-31T23:00"]
+"1hr/mean" = ["2070-01-01T00:00", "2099-12-31T23:00"]
+"1hr/point" = ["2070-01-01T00:00", "2099-12-31T23:00"]
+"3hr/point" = ["2070-01-01T00:00", "2099-12-31T21:00"]
+"6hr/mean" = ["2070-01-01T00:00", "2099-12-31T18:00"]
+"6hr/point" = ["2070-01-01T00:00", "2099-12-31T18:00"]
+"day/max" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"day/mean" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"day/min" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"day/sum" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"mon/max" = ["2070-01-01T00:00", "2099-12-01T00:00"]
+"mon/mean" = ["2070-01-01T00:00", "2099-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-gerics-ec-earth3-veg"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of GERICS driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/EC-Earth-Consortium-EC-Earth3-Veg/historical"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T01:00", "1991-01-01T00:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/max" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/min" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/sum" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-gerics-ec-earth3-veg"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of GERICS driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/EC-Earth-Consortium-EC-Earth3-Veg/ssp370-GWL2K"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["2024-01-01T00:00", "2053-12-31T23:00"]
+"1hr/point" = ["2024-01-01T01:00", "2054-01-01T00:00"]
+"6hr/mean" = ["2024-01-01T00:00", "2053-12-31T18:00"]
+"6hr/point" = ["2024-01-01T00:00", "2053-12-31T18:00"]
+"day/max" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"day/mean" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"day/min" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"day/sum" = ["2024-01-01T00:00", "2053-12-31T00:00"]
+"mon/mean" = ["2024-01-01T00:00", "2053-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-gerics-ec-earth3-veg"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "EC-Earth-Consortium-EC-Earth3-Veg"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of GERICS driven by EC-Earth-Consortium-EC-Earth3-Veg on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/EC-Earth-Consortium-EC-Earth3-Veg/ssp370-GWL3K"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["2047-01-01T00:00", "2076-12-31T23:00"]
+"1hr/point" = ["2047-01-01T01:00", "2077-01-01T00:00"]
+"6hr/mean" = ["2047-01-01T00:00", "2076-12-31T18:00"]
+"6hr/point" = ["2047-01-01T00:00", "2076-12-31T18:00"]
+"day/max" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"day/mean" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"day/min" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"day/sum" = ["2047-01-01T00:00", "2076-12-31T00:00"]
+"mon/mean" = ["2047-01-01T00:00", "2076-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "evaluation"
+name = "nukleus-gerics-era5"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "3hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "evaluation"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "ECMWF-ERA5"
+ensemble = "r1i1p1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 evaluation run of GERICS driven by ECMWF-ERA5 on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/ECMWF-ERA5/evaluation"
+citation = "original REMO runid: 065003"
+
+[store.run.time]
+"1hr/mean" = ["2005-01-01T00:00", "2014-12-31T23:00"]
+"1hr/point" = ["2005-01-01T01:00", "2015-01-01T00:00"]
+"3hr/point" = ["2005-01-01T03:00", "2014-12-31T21:00"]
+"6hr/mean" = ["2005-01-01T00:00", "2014-12-31T18:00"]
+"6hr/point" = ["2005-01-01T00:00", "2014-12-31T18:00"]
+"day/max" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"day/mean" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"day/min" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"day/sum" = ["2005-01-01T00:00", "2014-12-31T00:00"]
+"mon/mean" = ["2005-01-01T00:00", "2014-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-gerics-miroc6"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of GERICS driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/MIROC-MIROC6/historical"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T01:00", "1991-01-01T00:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/max" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/min" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/sum" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-gerics-miroc6"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of GERICS driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/MIROC-MIROC6/ssp370-GWL2K"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["2038-01-01T00:00", "2067-12-31T23:00"]
+"1hr/point" = ["2038-01-01T01:00", "2068-01-01T00:00"]
+"6hr/mean" = ["2038-01-01T00:00", "2067-12-31T18:00"]
+"6hr/point" = ["2038-01-01T00:00", "2067-12-31T18:00"]
+"day/max" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"day/mean" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"day/min" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"day/sum" = ["2038-01-01T00:00", "2067-12-31T00:00"]
+"mon/mean" = ["2038-01-01T00:00", "2067-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-gerics-miroc6"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MIROC-MIROC6"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of GERICS driven by MIROC-MIROC6 on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/MIROC-MIROC6/ssp370-GWL3K"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["2070-01-01T00:00", "2099-12-31T23:00"]
+"1hr/point" = ["2070-01-01T01:00", "2100-01-01T00:00"]
+"6hr/mean" = ["2070-01-01T00:00", "2099-12-31T18:00"]
+"6hr/point" = ["2070-01-01T00:00", "2099-12-31T18:00"]
+"day/max" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"day/mean" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"day/min" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"day/sum" = ["2070-01-01T00:00", "2099-12-31T00:00"]
+"mon/mean" = ["2070-01-01T00:00", "2099-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "historical"
+name = "nukleus-gerics-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "historical"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 historical run of GERICS driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/MPI-M-MPI-ESM1-2-HR/historical"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["1961-01-01T00:00", "1990-12-31T23:00"]
+"1hr/point" = ["1961-01-01T01:00", "1991-01-01T00:00"]
+"6hr/mean" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"6hr/point" = ["1961-01-01T00:00", "1990-12-31T18:00"]
+"day/max" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/mean" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/min" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"day/sum" = ["1961-01-01T00:00", "1990-12-31T00:00"]
+"mon/mean" = ["1961-01-01T00:00", "1990-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl2k"
+name = "nukleus-gerics-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "ssp370-GWL2K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL2K run of GERICS driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/MPI-M-MPI-ESM1-2-HR/ssp370-GWL2K"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["2037-01-01T00:00", "2066-12-31T23:00"]
+"1hr/point" = ["2037-01-01T01:00", "2067-01-01T00:00"]
+"6hr/mean" = ["2037-01-01T00:00", "2066-12-31T18:00"]
+"6hr/point" = ["2037-01-01T00:00", "2066-12-31T18:00"]
+"day/max" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"day/mean" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"day/min" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"day/sum" = ["2037-01-01T00:00", "2066-12-31T00:00"]
+"mon/mean" = ["2037-01-01T00:00", "2066-12-01T00:00"]
+
+[[store]]
+kind = "regional"
+realm = "atmos"
+project = "cordex"
+domain = "ceu-3"
+experiment = "ssp370-gwl3k"
+name = "nukleus-gerics-mpi-esm1-2-hr"
+wp = 1
+groups = ["1hr/mean", "1hr/point", "6hr/mean", "6hr/point", "day/max", "day/mean", "day/min", "day/sum", "mon/mean", "fx/point"]
+finest_level = 11
+size_tb = 3.2
+published = false
+
+[store.facets]
+institute = "GERICS"
+model = "GERICS-REMO2020"
+experiment = "ssp370-GWL3K"
+data_type = "model"
+level_type = "2d"
+bbox = [1.6, 18.3, 44.8, 56.3]
+driving_model = "MPI-M-MPI-ESM1-2-HR"
+ensemble = "r1i1p1f1"
+rcm_name = "GERICS-REMO2020"
+rcm_version = "v1"
+domain = "CEU-3"
+
+[store.run]
+provider = "GERICS"
+
+[store.run.attrs]
+title = "NUKLEUS CEU-3 ssp370-GWL3K run of GERICS driven by MPI-M-MPI-ESM1-2-HR on HEALPix (regional, sparse)"
+source = "GERICS-REMO2020"
+institution = "Source: Climate Service Center Germany, Helmholtz Centre hereon GmbH, Fischertwiete 1, 20095 Hamburg, Germany; converted at DKRZ"
+references = "https://www.remo-rcm.de"
+source_url = "/work/bb1203/data_NUKLEUS_CMOR/CEU-3/GERICS/MPI-M-MPI-ESM1-2-HR/ssp370-GWL3K"
+citation = ""
+
+[store.run.time]
+"1hr/mean" = ["2066-01-01T00:00", "2095-12-31T23:00"]
+"1hr/point" = ["2066-01-01T01:00", "2096-01-01T00:00"]
+"6hr/mean" = ["2066-01-01T00:00", "2095-12-31T18:00"]
+"6hr/point" = ["2066-01-01T00:00", "2095-12-31T18:00"]
+"day/max" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"day/mean" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"day/min" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"day/sum" = ["2066-01-01T00:00", "2095-12-31T00:00"]
+"mon/mean" = ["2066-01-01T00:00", "2095-12-01T00:00"]
