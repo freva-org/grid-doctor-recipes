@@ -79,12 +79,17 @@ They are older than the recipe format. Start from `template/`.
 
 Do not write code or documentation as if these existed:
 
-- the program that calls a recipe's functions and writes the store
 - the staging area and the publish step ([docs/staging.md](docs/staging.md))
 - a final layout for in-situ stores
+- a runner for in-situ stores: `recipes run` writes gridded stores only
+
+The program that calls a recipe's functions and writes a gridded store is in
+`src/recipe_runner` (`recipes run`, `recipes-reflow`). The team runs it; a recipe
+does not need it to pass `just check`.
 
 ## Working on the checks
 
-The code is in `src/recipe_tools`, the tests in `tests`. A new rule needs a test
+The checks are in `src/recipe_tools`, the runner in `src/recipe_runner`, the
+tests in `tests`. A new rule needs a test
 that breaks it. If you change a rule, change `docs/` and `template/` in the same
 commit.

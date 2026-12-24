@@ -34,4 +34,4 @@ jobs:
       - run: uv run --extra dev ruff check .
       - run: uv run --extra dev ruff format --check .
       - run: uv run --extra dev mypy
-      - run: uv run --extra dev pytest --cov=recipe_tools
+      - run: uv run --extra dev pytest --cov=recipe_tools --cov=recipe_runner

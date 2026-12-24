@@ -14,10 +14,39 @@ dependencies = []
 [project.optional-dependencies]
 # only needed to compare stores (check-append)
 stores = ["zarr>=3", "numpy", "s3fs"]
-dev = ["pytest", "pytest-cov", "mypy", "ruff", "zarr>=3", "numpy", "s3fs"]
+# only needed to convert recipes (recipes run, recipes-reflow). Readers for
+# special formats (cfgrib, pyhdf) are listed in the recipe's README.
+run = [
+    "grid-doctor>=2612.0.0",
+    "reflow-hpc",
+    "xarray",
+    "pandas",
+    "dask[array]",
+    "numcodecs",
+    "netCDF4",
+    "requests",
+    "zarr>=3",
+    "numpy",
+    "s3fs",
+]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "mypy",
+    "ruff",
+    "zarr>=3",
+    "numpy",
+    "s3fs",
+    "xarray",
+    "pandas",
+    "dask[array]",
+    "requests",
+    "types-requests",
+]
 
 [project.scripts]
 recipes = "recipe_tools.cli:main"
+recipes-reflow = "recipe_runner.workflow:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -49,6 +78,20 @@ files = ["src"]
 
 [[tool.mypy.overrides]]
 module = ["fsspec.*", "s3fs.*"]
+ignore_missing_imports = true
+
+# Third-party modules of the runner without type information, or not
+# installed with the dev extra (grid-doctor, reflow and the readers).
+[[tool.mypy.overrides]]
+module = [
+    "grid_doctor.*",
+    "reflow.*",
+    "pandas.*",
+    "dask.*",
+    "numcodecs.*",
+    "netCDF4.*",
+    "scipy.*",
+]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -120,6 +120,41 @@ def open_files(paths, group):
 - `units`, `long_name`, `cell_methods` and `original_name` on each variable, and
   `standard_name` where one exists
 
-> **Not decided yet:** the program that calls these functions and writes the
-> store is not part of this repository. Until it is, the two functions are a
-> proposal.
+`files` gets the group as text (`30min/mean`) and two `datetime`s; `start` is
+included, `end` is not. It returns paths or URLs. URLs are downloaded into a
+cache by the program; local paths are read in place and never deleted.
+`open_files` gets the local paths as text.
+
+### What the program passes, if you ask for it
+
+The program that writes the store (`recipes run`, see
+[run-recipe](../.claude/skills/run-recipe/SKILL.md)) looks at the names of the
+arguments:
+
+- `store`: both functions may take it. It is the `[[store]]` table, with the
+  merged `[run]` options in `store["run"]`. Needed when one recipe has several
+  stores, such as one per model run.
+- `times`: `open_files` may take it, the time steps the program needs (a numpy
+  `datetime64` array), to read only those from large files.
+
+```python
+def files(group, start, end, store=None): ...
+def open_files(paths, group, times=None, store=None): ...
+```
+
+### Optional functions
+
+| Function | When | Default |
+|---|---|---|
+| `grid(group, sample, fetch)` | the source grid is not plain `lat`/`lon`, e.g. an unstructured grid: return the dataset grid-doctor needs for the weights (cell centres and vertices) | the `lat` and `lon` coordinates of `sample` |
+| `cell_area(group, sample, fetch)` | the cells of the source grid are not regular | cosine of the latitude |
+
+`sample` is what `open_files` returned for the first time step. `fetch(url)`
+downloads a file (a grid file, say) into the cache and returns its local path.
+
+Variables without a time dimension (orography, land fraction, level heights)
+that `open_files` returns go to `fx/point`, once. List `fx/point` in `groups`
+if the store has them.
+
+Caches of a recipe (file lists, indexes) go into the folder in the
+environment variable `RECIPE_CACHE`, which the program sets.
