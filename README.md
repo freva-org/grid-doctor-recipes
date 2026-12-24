@@ -54,8 +54,7 @@ version next to the old one (`-wp1`, `-wp2`, ...). See
 ## Older recipes
 
 These were written before the recipe format and are kept as they are. They are
-not good examples to copy: `cmip6`, `eerie`, `era5`, `icon-dream`, `nextgems`,
-`orcestra`. To bring one up to date, add its `recipe.toml` and take its name off
+not good examples to copy: `eerie`, `era5`, `nextgems`, `orcestra`. To bring one up to date, add its `recipe.toml` and take its name off
 the `legacy` list in `pyproject.toml`.
 
 ## Licence

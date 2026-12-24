@@ -72,7 +72,7 @@ Easy to get wrong:
 
 ## Do not copy from
 
-`cmip6`, `eerie`, `era5`, `icon-dream`, `nextgems` and `orcestra` in `recipes/`.
+`eerie`, `era5`, `nextgems` and `orcestra` in `recipes/`.
 They are older than the recipe format. Start from `template/`.
 
 ## Not there yet

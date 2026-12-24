@@ -26,7 +26,7 @@ where = ["src"]
 # checked. To convert one, add its recipe.toml and remove it from this list.
 # Do not add new names here.
 [tool.recipe_tools]
-legacy = ["cmip6", "eerie", "era5", "icon-dream", "nextgems", "orcestra"]
+legacy = ["eerie", "era5", "nextgems", "orcestra"]
 
 [tool.ruff]
 line-length = 88
