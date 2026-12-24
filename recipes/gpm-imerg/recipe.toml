@@ -1,0 +1,61 @@
+schema = 1
+
+[recipe]
+name = "gpm-imerg"
+title = "GPM IMERG Final Run precipitation on HEALPix (derived from IMERG V07B)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "GPM IMERG Final Precipitation L3 V07B (GPM_3IMERGHH, GPM_3IMERGM), NASA GES DISC"
+institution = "NASA Goddard Space Flight Center (GSFC), distributed by GES DISC"
+url = "https://gpm1.gesdisc.eosdis.nasa.gov/data/GPM_L3/"
+references = "Huffman et al. (2023), doi:10.5067/GPM/IMERG/3B-HH/07"
+citation = "Huffman, G.J.; Stocker, E.F.; Bolvin, D.T.; Nelkin, E.J.; Tan, J. (2023): GPM IMERG Final Precipitation L3 Half Hourly 0.1 degree x 0.1 degree V07, Greenbelt, MD, Goddard Earth Sciences Data and Information Services Center (GES DISC), https://doi.org/10.5067/GPM/IMERG/3B-HH/07 ; monthly: https://doi.org/10.5067/GPM/IMERG/3B-MONTH/07"
+doi = "10.5067/GPM/IMERG/3B-HH/07 10.5067/GPM/IMERG/3B-MONTH/07"
+resolution_deg = 0.1
+
+[licence]
+spdx = "CC0-1.0"
+name = "Creative Commons Zero v1.0 Universal (NASA EOSDIS data use guidance)"
+url = "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance"
+conditions = "NASA: unless marked with a use restriction or licence, data from a NASA-led mission are licensed CC0; no restrictions on use, but users are very strongly urged to cite the data (GES DISC: https://disc.gsfc.nasa.gov/data-guidelines). NASA should be acknowledged as the source; no endorsement implied."
+
+[[store]]
+kind = "observations"
+realm = "atmos"
+form = "gridded"
+platform = "satellite"
+institute = "nasa-gsfc"
+product = "gpm-imerg"
+name = "gpm-imerg-final-v07b"
+wp = 1
+groups = ["30min/mean", "mon/mean"]
+finest_level = 9
+size_tb = 33.0
+published = false
+
+[store.facets]
+institute = "NASA-GSFC"
+model = "GPM-IMERG"
+experiment = "final-v07b"
+data_type = "observations"
+level_type = "2d"
+bbox = [0.0, 360.0, -90.0, 90.0]
+
+[run]
+provider = "NASA"
+auth = "earthdata"
+task_workers = 4
+download_threads = 4              # per task: at most 16 connections to CEDA
+template_start = "2010-01-01"     # inside the CEDA range, GES DISC limits bulk downloads
+host_limits = { "gpm1.gesdisc.eosdis.nasa.gov" = 1 }
+keepbits = { pr = 7, pr_liquid_probability = 7, pr_quality_index = 7, pr_random_error = 7 }
+check_vars = { "30min/mean" = ["pr"], "mon/mean" = ["pr"] }
+
+[run.attrs]
+download_note = "Half-hourly files 2000-06-01 .. 2025-06-30 downloaded from the CEDA archive mirror (https://dap.ceda.ac.uk/badc/gpm/data/GPM-IMERG-v7/, identical files), half-hourly files after 2025-06-30 from NCAR GDEX (dataset d731000, https://data.gdex.ucar.edu/d731000/), all other files (1998-01 .. 2000-05, monthly) from NASA GES DISC."
+
+[run.time]
+"30min/mean" = ["1998-01-01T00:00", "2025-09-30T23:30"]
+"mon/mean" = ["1998-01-01", "2025-09-01"]

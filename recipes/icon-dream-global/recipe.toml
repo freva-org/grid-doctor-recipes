@@ -1,0 +1,91 @@
+schema = 1
+
+[recipe]
+name = "icon-dream-global"
+title = "ICON-DREAM-Global reanalysis on HEALPix (derived from DWD ICON-DREAM-Global v1)"
+status = "draft"
+maintainers = ["antarcticrainforest"]
+
+[source]
+description = "ICON-DREAM-Global v1, Deutscher Wetterdienst (DWD)"
+institution = "Deutscher Wetterdienst (DWD)"
+url = "https://opendata.dwd.de/climate_environment/REA/ICON-DREAM-Global/"
+references = "Valmassoi et al. (2025), doi:10.5676/dwd/icon-dream_v1"
+citation = "Valmassoi et al. (2025): ICON-DREAM-Global reanalysis, Deutscher Wetterdienst (DWD), https://doi.org/10.5676/dwd/icon-dream_v1"
+doi = "10.5676/dwd/icon-dream_v1"
+resolution_deg = 0.12
+
+[licence]
+spdx = "CC-BY-4.0"
+name = "Creative Commons Attribution 4.0 International"
+url = "https://creativecommons.org/licenses/by/4.0/"
+conditions = "CC BY 4.0 (DWD REA terms of use, https://opendata.dwd.de/climate_environment/REA/Terms_of_use.txt; https://www.dwd.de/copyright). Attribution required with a source note; for changed data DWD expects a change note. Source note for this store: Datenbasis: Deutscher Wetterdienst, auf HEALPix umgerechnet (konservativ gemittelt) / Data basis: Deutscher Wetterdienst, remapped to HEALPix (conservative averaging)."
+
+[[store]]
+kind = "reanalysis"
+realm = "atmos"
+institute = "dwd"
+product = "icon-dream"
+name = "icon-dream-global-v1"
+wp = 1
+groups = ["1hr/point", "1hr/mean", "day/max", "day/min", "fx/point"]
+finest_level = 9
+size_tb = 183.0
+published = false
+
+[store.facets]
+institute = "DWD"
+model = "ICON-DREAM-Global"
+experiment = "v1"
+data_type = "reanalysis"
+level_type = ["2d", "ml"]
+bbox = [0.0, 360.0, -90.0, 90.0]
+
+[run]
+provider = "DWD"
+derived_note = "Datenbasis: Deutscher Wetterdienst, auf HEALPix umgerechnet (konservativ gemittelt)."
+download_threads = 2              # DWD opendata answers 503 from about 6 connections
+
+[run.level_type]                  # only 1hr/point has model levels
+"1hr/mean" = "2d"
+"day/max" = "2d"
+"day/min" = "2d"
+
+[run.check_vars]
+"1hr/point" = ["tas", "psl", "clt", "ta", "hus", "tke"]
+"1hr/mean" = ["pr", "rsds", "evspsbl"]
+"day/max" = ["tasmax", "wsgsmax"]
+"day/min" = ["tasmin"]
+
+[run.keepbits]                    # max(xbitinfo at 99.9 %, 7)
+clt = 7
+evspsbl = 7
+hus = 7
+hussfc = 7
+pfull = 12
+pr = 7
+ps = 12
+psl = 12
+rho = 10
+rsds = 7
+rsdsdif = 7
+rsdsdir = 7
+sfcWind = 7
+ta = 10
+tas = 11
+tasmax = 11
+tasmin = 11
+tdps = 10
+tke = 7
+ua = 7
+uas = 7
+va = 7
+vas = 7
+wsgsmax = 7
+wsp = 7
+
+[run.time]
+"1hr/point" = ["2010-01-01T00:00", "2026-11-30T23:00"]
+"1hr/mean" = ["2010-01-01T00:00", "2026-11-30T23:00"]
+"day/max" = ["2010-01-01", "2026-11-30"]
+"day/min" = ["2010-01-01", "2026-11-30"]

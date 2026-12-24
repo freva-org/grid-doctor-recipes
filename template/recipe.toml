@@ -45,3 +45,14 @@ experiment = "TODO"
 data_type = "observations"        # observations | reanalysis | model
 level_type = "2d"
 bbox = [0.0, 360.0, -90.0, 90.0]  # lon min, lon max, lat min, lat max
+
+# Optional: what the conversion program needs, see docs/recipe-format.md.
+# [run]
+# provider = "NOAA"               # short name of the provider
+# keepbits = { pr = 7 }           # bit rounding, at least 7 bits
+# check_vars = { "1hr/mean" = ["pr"] }
+# levels = { "mon/mean" = 8 }    # a group on a coarser grid than finest_level
+#
+# [run.time]                      # first and last time step of each group
+# "1hr/mean" = ["2000-01-01T00:00", "2020-12-31T23:00"]
+# "mon/mean" = ["2000-01-01", "2020-12-01"]

@@ -8,13 +8,14 @@ import re
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 PART = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 GROUP = re.compile(
     r"((atmos|ocean|land|seaice)/)?"
-    r"((15min|30min|1hr|3hr|6hr|day|mon|yr)/(point|mean|min|max)|fx/point)"
+    r"((15min|30min|1hr|3hr|6hr|day|mon|yr)/(point|mean|min|max|sum)|fx/point)"
 )
 # Ships, balloons and floats do not measure at fixed intervals.
 IRREGULAR = "irregular/point"
@@ -72,9 +73,36 @@ FACET_KEYS = {
     "level_type": (str, list),
     "bbox": list,
 }
-OPTIONAL_FACETS = {"ensemble", "driving_model", "rcm_name", "rcm_version"}
+OPTIONAL_FACETS = {"ensemble", "driving_model", "rcm_name", "rcm_version", "domain"}
 DATA_TYPES = ("observations", "reanalysis", "model")
 RECIPE_FUNCTIONS = ("files", "open_files")
+FX = "fx/point"
+
+# Optional [run] table: what the conversion program needs beyond the store
+# description. Allowed at the top level (all stores) and in a [[store]] (that store).
+CHUNK_TIME = 16  # time steps per chunk, docs/store-rules.md
+KEEPBITS_FLOOR = 7  # bit rounding keeps at least this many mantissa bits
+AUTH = ("earthdata", "earthdata-token")
+RUN_INTS = {
+    "download_threads": 1,
+    "task_workers": 1,
+    "task_processes": 1,
+    "task_steps": CHUNK_TIME,
+    "shard_steps": CHUNK_TIME,
+    "shard_steps_finest": CHUNK_TIME,
+    "keepbits_default": KEEPBITS_FLOOR,
+    "sparse_block_level": 0,
+}
+RUN_STRINGS = {"provider", "derived_note", "auth", "template_start"}
+RUN_TABLES = {
+    "host_limits",
+    "check_vars",
+    "keepbits",
+    "level_type",
+    "attrs",
+    "time",
+    "levels",
+}
 
 
 @dataclass
@@ -163,7 +191,7 @@ def is_gridded(store: Mapping[str, Any]) -> bool:
 
 def _check_store(store: object, where: str, level: int | None, report: Report) -> None:
     path_keys = {"institute", "product", "project", "domain", "experiment"}
-    optional = path_keys | {"form", "platform", "published", "changes"}
+    optional = path_keys | {"form", "platform", "published", "changes", "run"}
     required: dict[str, Any] = dict(STORE_KEYS)
     if not isinstance(store, dict) or is_gridded(store):
         required["finest_level"] = int
@@ -226,6 +254,151 @@ def _check_store(store: object, where: str, level: int | None, report: Report) -
             )
 
 
+def run_options(data: Mapping[str, Any], store: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the [run] options of one store: the top-level table, then the store's.
+
+    Tables (``time``, ``keepbits``, ...) are merged key by key.
+    """
+    top = data.get("run", {})
+    own = store.get("run", {})
+    merged: dict[str, Any] = dict(top) if isinstance(top, dict) else {}
+    for key, value in (own if isinstance(own, dict) else {}).items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = {**merged[key], **value}
+        else:
+            merged[key] = value
+    return merged
+
+
+def _is_time(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        datetime.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def _check_run(table: object, where: str, groups: set[str], report: Report) -> None:
+    """Check the types and values of a [run] table (top level or one store)."""
+    if not isinstance(table, dict):
+        report.errors.append(f"[{where}] must be a table")
+        return
+    spot = f"{where}.run" if where != "run" else "run"
+    for key, value in table.items():
+        if key in RUN_INTS:
+            if not isinstance(value, int) or isinstance(value, bool):
+                report.errors.append(f"[{spot}] '{key}' must be a whole number")
+            elif value < RUN_INTS[key]:
+                least = RUN_INTS[key]
+                report.errors.append(f"[{spot}] '{key}' must be at least {least}")
+            elif "steps" in key and value % CHUNK_TIME:
+                report.errors.append(
+                    f"[{spot}] '{key}' must be a multiple of {CHUNK_TIME} (the chunk)"
+                )
+        elif key in RUN_STRINGS:
+            if not isinstance(value, str) or not value.strip():
+                report.errors.append(f"[{spot}] '{key}' must be a text")
+            elif key == "auth" and value not in AUTH:
+                known = ", ".join(AUTH)
+                report.errors.append(f"[{spot}] 'auth' must be one of {known}")
+            elif key == "template_start" and not _is_time(value):
+                report.errors.append(f"[{spot}] 'template_start' is not a time")
+        elif key in RUN_TABLES:
+            if not isinstance(value, dict):
+                report.errors.append(f"[{spot}] '{key}' must be a table")
+            else:
+                _check_run_table(key, value, spot, groups, report)
+        else:
+            report.errors.append(f"[{spot}] does not know '{key}' (typo?)")
+    task = table.get("task_steps", CHUNK_TIME)
+    for key in ("shard_steps", "shard_steps_finest"):
+        shard = table.get(key)
+        if isinstance(shard, int) and isinstance(task, int) and shard and task % shard:
+            report.errors.append(f"[{spot}] '{key}' must divide 'task_steps'")
+
+
+def _check_run_table(
+    key: str, table: dict[str, Any], spot: str, groups: set[str], report: Report
+) -> None:
+    for name, value in table.items():
+        if key in ("check_vars", "level_type", "time", "levels") and name not in groups:
+            report.errors.append(f"[{spot}.{key}] '{name}' is not a group of the store")
+        if key == "keepbits" and (
+            not isinstance(value, int)
+            or isinstance(value, bool)
+            or not KEEPBITS_FLOOR <= value <= 23
+        ):
+            report.errors.append(
+                f"[{spot}.keepbits] '{name}' must be {KEEPBITS_FLOOR} to 23 bits"
+            )
+        elif key == "levels" and (
+            not isinstance(value, int) or isinstance(value, bool) or value < 0
+        ):
+            report.errors.append(f"[{spot}.levels] '{name}' must be a HEALPix level")
+        elif key == "host_limits" and (not isinstance(value, int) or value < 1):
+            report.errors.append(f"[{spot}.host_limits] '{name}' must be at least 1")
+        elif key == "check_vars" and not (
+            isinstance(value, list) and all(isinstance(v, str) for v in value)
+        ):
+            report.errors.append(f"[{spot}.check_vars] '{name}' must list names")
+        elif key == "time":
+            pair = isinstance(value, list) and len(value) == 2
+            if not (pair and all(map(_is_time, value))):
+                report.errors.append(
+                    f"[{spot}.time] '{name}' needs two times: first and last step"
+                )
+            elif datetime.fromisoformat(value[0]) > datetime.fromisoformat(value[1]):
+                report.errors.append(f"[{spot}.time] '{name}' ends before it starts")
+        elif key == "attrs" and (
+            not isinstance(value, (str, int, float, list)) or isinstance(value, bool)
+        ):
+            report.errors.append(f"[{spot}.attrs] '{name}' must be a text or number")
+
+
+def _check_runs(data: Mapping[str, Any], stores: list[Any], report: Report) -> None:
+    """Check [run] at the top level and in every store; time ranges for every group."""
+    every: set[str] = set()
+    for store in stores:
+        if isinstance(store, dict) and isinstance(store.get("groups"), list):
+            every |= {str(group) for group in store["groups"]}
+    if "run" in data:
+        _check_run(data["run"], "run", every, report)
+    used = "run" in data
+    for number, store in enumerate(stores, 1):
+        if not isinstance(store, dict):
+            continue
+        groups = {str(group) for group in store.get("groups", [])}
+        if "run" in store:
+            used = True
+            _check_run(store["run"], f"store {number}", groups, report)
+    if not used:
+        return
+    for number, store in enumerate(stores, 1):
+        if not isinstance(store, dict) or not is_gridded(store):
+            continue
+        options = run_options(data, store)
+        times = options.get("time", {})
+        block = options.get("sparse_block_level")
+        level = store.get("finest_level")
+        if isinstance(block, int) and isinstance(level, int) and block > level:
+            report.errors.append(
+                f"[store {number}] 'sparse_block_level' is finer than 'finest_level'"
+            )
+        levels = options.get("levels", {})
+        for group, finer in levels.items() if isinstance(levels, dict) else []:
+            if isinstance(finer, int) and isinstance(level, int) and finer > level:
+                report.errors.append(
+                    f"[store {number}] level of '{group}' is finer than 'finest_level'"
+                )
+        for group in store.get("groups", []):
+            if group != FX and isinstance(times, dict) and group not in times:
+                report.errors.append(
+                    f"[store {number}] group '{group}' needs a time range in [run.time]"
+                )
+
+
 def check_recipe(folder: Path) -> Report:
     """Check one recipe folder. This never runs the recipe's code."""
     report = Report()
@@ -244,7 +417,7 @@ def check_recipe(folder: Path) -> Report:
         return report
 
     tables = {"schema": int, "recipe": dict, "source": dict, "licence": dict}
-    top = _keys(data, "top level", tables | {"store": list}, set(), report)
+    top = _keys(data, "top level", tables | {"store": list}, {"run"}, report)
     if top.get("schema", 1) != 1:
         report.errors.append("only schema = 1 is known")
 
@@ -275,6 +448,7 @@ def check_recipe(folder: Path) -> Report:
         report.errors.append("needs at least one [[store]]")
     for number, store in enumerate(stores, 1):
         _check_store(store, f"store {number}", level, report)
+    _check_runs(data, stores, report)
     paths = list(published_paths(data, only_published=False))
     if len(paths) != len(set(paths)):
         report.errors.append("two stores have the same path")

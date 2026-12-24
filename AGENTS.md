@@ -12,6 +12,12 @@ Read before you start:
 
 If this file and those disagree, they are right. Say so, so it gets fixed.
 
+Skills for agents, one per task:
+
+- [write-recipe](.claude/skills/write-recipe/SKILL.md): write or change a recipe
+- [run-recipe](.claude/skills/run-recipe/SKILL.md): convert a recipe and check the store (team only)
+- [catalogue](.claude/skills/catalogue/SKILL.md): crawler config, databrowser, STAC
+
 ## Commands
 
 ```bash
@@ -19,6 +25,7 @@ just new my-dataset       # copy the template to recipes/my-dataset
 just check                # check all recipes
 just check origin/main    # also check that published stores are left alone
 just test                 # lint, types and tests of src/recipe_tools
+uv run recipes crawler-config -o crawler.toml   # catalogue config from the recipes, offline
 ```
 
 Without `just`, run the `uv` commands from the `justfile`.
@@ -72,19 +79,24 @@ Easy to get wrong:
 
 ## Do not copy from
 
-`cmip6`, `eerie`, `era5`, `icon-dream`, `nextgems` and `orcestra` in `recipes/`.
+`eerie`, `era5`, `nextgems` and `orcestra` in `recipes/`.
 They are older than the recipe format. Start from `template/`.
 
 ## Not there yet
 
 Do not write code or documentation as if these existed:
 
-- the program that calls a recipe's functions and writes the store
 - the staging area and the publish step ([docs/staging.md](docs/staging.md))
 - a final layout for in-situ stores
+- a runner for in-situ stores: `recipes run` writes gridded stores only
+
+The program that calls a recipe's functions and writes a gridded store is in
+`src/recipe_runner` (`recipes run`, `recipes-reflow`). The team runs it; a recipe
+does not need it to pass `just check`.
 
 ## Working on the checks
 
-The code is in `src/recipe_tools`, the tests in `tests`. A new rule needs a test
+The checks are in `src/recipe_tools`, the runner in `src/recipe_runner`, the
+tests in `tests`. A new rule needs a test
 that breaks it. If you change a rule, change `docs/` and `template/` in the same
 commit.

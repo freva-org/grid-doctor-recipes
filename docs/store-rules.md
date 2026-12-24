@@ -97,7 +97,9 @@ no longer agree.
 ```
 
 - Frequencies: `15min`, `30min`, `1hr`, `3hr`, `6hr`, `day`, `mon`, `yr`, `fx`
-- Methods: `point`, `mean`, `min`, `max`
+- Methods: `point`, `mean`, `min`, `max`, and `sum` for totals over the interval
+  that are not rates, such as sunshine duration in `s`. Precipitation and other
+  fluxes are rates and go into `mean`
 - Coupled stores start with the realm: `ocean/day/mean/level_08`
 - A published store ends at its last real time step. No empty steps at the end
   for later: filling them would change published values.
@@ -136,5 +138,5 @@ support these yet.
 | Coarser levels | mean of the 4 children, if at least 2 are valid; down to level 0 |
 | Data | `float32`, NaN for missing, `(time, cell)` or `(time, lev, cell)` |
 | Chunks | 16 time steps x 65536 cells |
-| Shards | up to 32 MiB along `cell`, never along `time` |
+| Shards | up to 32 MiB along `cell`, not along `time`. Exception: stores with very many small objects may set `[run] shard_steps` (see [recipe-format](recipe-format.md#run-optional)) |
 | Compression | bit rounding (at least 7 bits kept), then zstd; fixed fields are not rounded |

@@ -15,9 +15,9 @@ new name:
 check base="":
     uv run recipes check {{ if base == "" { "" } else { "--base " + quote(base) } }}
 
-# Lint, types and tests of the tools
+# Lint, types and tests of the tools and the runner
 test:
     {{ run }} ruff check .
     {{ run }} ruff format --check .
     {{ run }} mypy
-    {{ run }} pytest --cov=recipe_tools
+    {{ run }} pytest --cov=recipe_tools --cov=recipe_runner

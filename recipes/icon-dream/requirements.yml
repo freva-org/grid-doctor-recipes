@@ -1,8 +1,0 @@
-channels:
- - conda-forge
-dependencies:
-  - requests
-  - dateparser
-  - "esmf=*=mpi_openmpi_*"
-  - pip:
-    - reflow

@@ -1,0 +1,75 @@
+# The metadata-crawler dialect of the Waterpark stores, shared by all datasets.
+# `recipes crawler-config` writes the dataset sections and appends this file.
+# Needs the tree descent of metadata-crawler (freva-org/metadata-crawler#86):
+# the crawler walks down to every group that holds arrays (one entry per
+# pyramid level) and takes the facets from the attributes of that group. The
+# stores carry all of them on every level.
+
+# a facet the built-in index schema of the crawler does not have (the freva
+# solr schema has it)
+[drs_settings.index_schema.processing_level]
+key = "processing_level"
+type = "string"
+multi_valued = true
+
+[drs_settings.dialect.waterpark]
+sources = ["data"]
+
+# the version is in the store name: <name>-wp<N>.zarr. With a product folder as
+# root_path, only the highest wpN goes into "latest", all into "all".
+[drs_settings.dialect.waterpark.path_specs]
+version_pattern = '-(?P<version>wp\d+)\.zarr$'
+
+[drs_settings.dialect.waterpark.facets]
+project = "project"
+product = "product"
+institute = "institute"
+model = "model"
+experiment = "experiment"
+ensemble = "ensemble"
+driving_model = "driving_model"
+rcm_name = "rcm_name"
+rcm_version = "rcm_version"
+time_frequency = "time_frequency"
+time_aggregation = "time_aggregation"
+cmor_table = "cmor_table"
+realm = "realm"
+variable = "variable"
+grid_label = "grid_label"
+grid_id = "grid_id"
+level_type = "level_type"
+data_type = "data_type"
+processing_level = "processing_level"
+format = "format"
+bbox = "bbox"
+time = "time"
+
+# every facet from the global attributes of the indexed group; variable = its
+# data variables
+[drs_settings.dialect.waterpark.data_specs.globals]
+project = "project"
+product = "product"
+institute = "institute"
+model = "model"
+experiment = "experiment"
+ensemble = "ensemble"
+driving_model = "driving_model"
+rcm_name = "rcm_name"
+rcm_version = "rcm_version"
+time_frequency = "time_frequency"
+time_aggregation = "time_aggregation"
+cmor_table = "cmor_table"
+realm = "realm"
+grid_label = "grid_label"
+grid_id = "grid_id"
+level_type = "level_type"
+data_type = "data_type"
+processing_level = "processing_level"
+version = "version"
+format = "format"
+bbox = "bbox"
+variable = "__variables__"
+
+[drs_settings.dialect.waterpark.data_specs.stats.time]
+stat = "range"
+coord = "time"
