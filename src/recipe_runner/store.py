@@ -261,12 +261,14 @@ class Store:
         download.set_host_limits(self.run.get("host_limits", {}))
         level = int(self.table["finest_level"])
         times = self.run.get("time", {})
+        levels = self.run.get("levels", {})
         self.groups: dict[str, Group] = {}
         for name in self.table["groups"]:
             if name == FX:
                 continue  # written from the static fields of another group
             start, end = times[name]
-            self.groups[name] = Group(name, level, str(start), str(end))
+            finest = int(levels.get(name, level))
+            self.groups[name] = Group(name, finest, str(start), str(end))
         self.level = level
         self.var_counts: dict[str, int] = {}
 

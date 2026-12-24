@@ -240,6 +240,7 @@ def test_repository_passes():
 RUN = """
 [run]
 provider = "Example"
+levels = { "mon/mean" = 8 }
 task_workers = 4
 keepbits = { pr = 7 }
 check_vars = { "30min/mean" = ["pr"] }
@@ -279,6 +280,13 @@ def test_run_table_is_fine(tmp_path):
         ('provider = "Example"', 'auth = "password"', "'auth' must be one of"),
         ('provider = "Example"', 'template_start = "never"', "not a time"),
         ('provider = "Example"', "sparse_block_level = 11", "finer than"),
+        ('levels = { "mon/mean" = 8 }', 'levels = { "mon/mean" = 11 }', "finer than"),
+        (
+            'levels = { "mon/mean" = 8 }',
+            'levels = { "mon/mean" = "8" }',
+            "HEALPix level",
+        ),
+        ('levels = { "mon/mean" = 8 }', 'levels = { "day/mean" = 8 }', "not a group"),
     ],
 )
 def test_run_mistakes_are_found(tmp_path, old, new, message):

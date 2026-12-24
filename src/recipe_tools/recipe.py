@@ -94,7 +94,15 @@ RUN_INTS = {
     "sparse_block_level": 0,
 }
 RUN_STRINGS = {"provider", "derived_note", "auth", "template_start"}
-RUN_TABLES = {"host_limits", "check_vars", "keepbits", "level_type", "attrs", "time"}
+RUN_TABLES = {
+    "host_limits",
+    "check_vars",
+    "keepbits",
+    "level_type",
+    "attrs",
+    "time",
+    "levels",
+}
 
 
 @dataclass
@@ -315,7 +323,7 @@ def _check_run_table(
     key: str, table: dict[str, Any], spot: str, groups: set[str], report: Report
 ) -> None:
     for name, value in table.items():
-        if key in ("check_vars", "level_type", "time") and name not in groups:
+        if key in ("check_vars", "level_type", "time", "levels") and name not in groups:
             report.errors.append(f"[{spot}.{key}] '{name}' is not a group of the store")
         if key == "keepbits" and (
             not isinstance(value, int)
@@ -325,6 +333,10 @@ def _check_run_table(
             report.errors.append(
                 f"[{spot}.keepbits] '{name}' must be {KEEPBITS_FLOOR} to 23 bits"
             )
+        elif key == "levels" and (
+            not isinstance(value, int) or isinstance(value, bool) or value < 0
+        ):
+            report.errors.append(f"[{spot}.levels] '{name}' must be a HEALPix level")
         elif key == "host_limits" and (not isinstance(value, int) or value < 1):
             report.errors.append(f"[{spot}.host_limits] '{name}' must be at least 1")
         elif key == "check_vars" and not (
@@ -374,6 +386,12 @@ def _check_runs(data: Mapping[str, Any], stores: list[Any], report: Report) -> N
             report.errors.append(
                 f"[store {number}] 'sparse_block_level' is finer than 'finest_level'"
             )
+        levels = options.get("levels", {})
+        for group, finer in levels.items() if isinstance(levels, dict) else []:
+            if isinstance(finer, int) and isinstance(level, int) and finer > level:
+                report.errors.append(
+                    f"[store {number}] level of '{group}' is finer than 'finest_level'"
+                )
         for group in store.get("groups", []):
             if group != FX and isinstance(times, dict) and group not in times:
                 report.errors.append(

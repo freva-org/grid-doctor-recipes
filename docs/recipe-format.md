@@ -77,6 +77,7 @@ needs its time range.
 
 | Field | Meaning |
 |---|---|
+| `levels` | per group: a coarser finest level than `finest_level`, e.g. for a daily product on a coarser grid |
 | `time` | per group: first and last time step, e.g. `"30min/mean" = ["1998-01-01T00:00", "2025-12-31T23:30"]`. Not for `fx/point` |
 | `provider` | short name of the provider in the statement that the store is derived data (`NOAA`, `NASA`) |
 | `derived_note` | one more sentence for that statement, e.g. a source note the licence asks for |

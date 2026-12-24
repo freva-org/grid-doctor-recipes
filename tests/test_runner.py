@@ -24,6 +24,7 @@ provider = "Example"
 derived_note = "Extra note."
 keepbits = { pr = 9 }
 keepbits_default = 7
+levels = { "mon/mean" = 8 }
 check_vars = { "30min/mean" = ["pr"] }
 level_type = { "mon/mean" = ["2d", "ml"] }
 attrs = { download_note = "from a mirror", project = "example" }
@@ -103,6 +104,8 @@ def test_target(monkeypatch):
 def test_store(recipe, tmp_path):
     store = Store(recipe, PATH, tmp_path / "work")
     assert list(store.groups) == ["30min/mean", "mon/mean"]
+    assert store.groups["mon/mean"].level == 8
+    assert store.groups["30min/mean"].level == 10
     assert store.raw == tmp_path / "work" / "cmorph-cdr" / "raw"
     group = store.groups["30min/mean"]
     assert len(store.times(group)) == 3 * 48
