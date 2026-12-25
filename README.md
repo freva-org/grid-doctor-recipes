@@ -80,8 +80,11 @@ uv run recipes crawler-config -o crawler.toml
 
 The shared dialect is in
 [catalogue/drs-dialect.toml](catalogue/drs-dialect.toml). Every entry gets
-`project = "waterpark"` (the Waterpark databrowser is scoped to it); the kind of
-data is in `data_type`.
+`project = "waterpark"` (the Waterpark databrowser is scoped to it). Three facets
+come from the path, not from the store attributes: `data_type` is the bucket
+(global, observations, reanalysis, regional), `product` the dataset family
+(cmorph, gpm-imerg, era5, nukleus, ...) and `grid_id` the HEALPix level of the
+group (`level_10`).
 
 ## Documentation
 
