@@ -58,13 +58,37 @@ What people search for, written the way they know it: `NOAA-CPC`, not
 | Field | Meaning |
 |---|---|
 | `institute`, `model`, `experiment` | for observations, `model` is the product and `experiment` its version |
-| `data_type` | `observations`, `reanalysis` or `model` |
+| `data_type` | optional: `observations`, `reanalysis` or `model`; without it, it follows from `kind` (regional and global runs: `model`) |
 | `level_type` | `2d`, `ml` (model levels), `pl` (pressure levels), or a list |
 | `bbox` | four floats: lon min, lon max, lat min, lat max |
 | `ensemble` | model runs only |
 | `driving_model`, `rcm_name`, `rcm_version`, `domain` | regional runs only (`domain` as CORDEX writes it, e.g. `CEU-3`) |
 
 All other attributes in the store follow from these fields.
+
+### How a recipe becomes a catalogue entry
+
+You do not write a crawler config. Before every crawl,
+`recipes crawler-config` writes one section per store (where to read it) and
+appends the shared rules in
+[catalogue/drs-dialect.toml](../catalogue/drs-dialect.toml), the same for
+every store. One catalogue entry is one HEALPix level of one group
+(`<store>/day/mean/level_06`). Its search facets come from three places:
+
+| Facet (name in the databrowser) | Comes from | Example |
+|---|---|---|
+| `project` | always `waterpark` (the dialect) | `waterpark` |
+| `data_type` ("collection") | `kind`, the first part of the path | `observations` |
+| `product` | observations, reanalysis: `product`; global runs: `project`; regional runs: the first word of `name` | `cmorph`, `nukleus` |
+| `grid_id` ("resolution") | the level of the entry | `level_06` |
+| `time_frequency` ("frequency"), `time_aggregation` ("statistic") | the group, `<frequency>/<method>` | `day`, `mean` |
+| `variable`, `time`, `bbox` | the data in the store | `pr` |
+| `institute` ("provider"), `model`, `experiment`, `ensemble`, ... | `[store.facets]` above | `NOAA-CPC` |
+
+So for a regional run, start the store `name` with the name people know
+(`nukleus-gerics-era5`). Names in quotes are those of the `waterpark` search
+flavour, used by the databrowser page and by
+`freva-client --flavour waterpark`.
 
 ### `[run]` (optional)
 

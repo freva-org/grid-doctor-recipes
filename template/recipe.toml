@@ -42,7 +42,6 @@ published = false                 # set by the maintainers
 institute = "TODO"
 model = "TODO"
 experiment = "TODO"
-data_type = "observations"        # observations | reanalysis | model
 level_type = "2d"
 bbox = [0.0, 360.0, -90.0, 90.0]  # lon min, lon max, lat min, lat max
 

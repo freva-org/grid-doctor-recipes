@@ -69,12 +69,25 @@ FACET_KEYS = {
     "institute": str,
     "model": str,
     "experiment": str,
-    "data_type": str,
     "level_type": (str, list),
     "bbox": list,
 }
-OPTIONAL_FACETS = {"ensemble", "driving_model", "rcm_name", "rcm_version", "domain"}
+OPTIONAL_FACETS = {
+    "ensemble",
+    "driving_model",
+    "rcm_name",
+    "rcm_version",
+    "domain",
+    "data_type",
+}
 DATA_TYPES = ("observations", "reanalysis", "model")
+# data_type of a store when the recipe does not set it: follows from the kind
+DATA_TYPE_OF_KIND = {
+    "observations": "observations",
+    "reanalysis": "reanalysis",
+    "regional": "model",
+    "global": "model",
+}
 RECIPE_FUNCTIONS = ("files", "open_files")
 FX = "fx/point"
 

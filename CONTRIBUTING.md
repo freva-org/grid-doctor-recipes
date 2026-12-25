@@ -27,6 +27,9 @@ just new my-dataset
   [docs/recipe-format.md](docs/recipe-format.md).
 - Write `files()` and `open_files()` in `recipe.py`.
 - Write down in the `README.md` whatever surprised you about the data.
+- You do not write a crawler config: how your recipe becomes a catalogue
+  entry, and which search facet comes from which field, is in
+  [docs/recipe-format.md](docs/recipe-format.md#how-a-recipe-becomes-a-catalogue-entry).
 
 Do not write code for remapping, chunking or uploading. If your dataset needs
 something special there, say so in the pull request.

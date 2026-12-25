@@ -73,26 +73,13 @@ format = "format"
 bbox = "bbox"
 variable = "__variables__"
 
-# Facets for users, from the path of the entry
-# (s3://<bucket>/.../[<product>/]<store>.zarr/<freq>/<method>/level_NN, or the
-# same behind https://<endpoint>/), not
-# from the store attributes; a special rule only fills a facet the data does
-# not give, so these three are not in the globals.
-# data_type: the bucket (global, observations, reanalysis, regional), the first
-# choice in the databrowser ("collection" in the waterpark flavour)
-[drs_settings.dialect.waterpark.special.data_type]
-type = "call"
-call = "(lambda u: u.split('://', 1)[-1].split('/')[1 if u.startswith('http') else 0:])('{{ file }}')[0]"
+# data_type ("collection") and product come from the store path: written as
+# defaults into each dataset section by `recipes crawler-config` (see
+# src/recipe_tools/crawler.py, path_facets), so they are not in the globals.
 
-# product: the dataset family a user knows (cmorph, gpm-imerg, era5, ...): the
-# folder that holds the store; for regional stores (one folder per experiment)
-# the first part of the store name (nukleus)
-[drs_settings.dialect.waterpark.special.product]
-type = "call"
-call = "(lambda p: (lambda i: p[i].split('-')[0] if p[0] == 'regional' else p[i - 1])(next(k for k, part in enumerate(p) if part.endswith('.zarr'))))((lambda u: u.split('://', 1)[-1].split('/')[1 if u.startswith('http') else 0:])('{{ file }}'))"
-
-# grid_id: the HEALPix level of the group, as in the store (level_00 ...
-# level_12; "resolution" in the waterpark flavour)
+# grid_id ("resolution"): the HEALPix level of the entry, the last part of
+# its path (level_00 ... level_12). A special rule only fills a facet the data
+# does not give, so grid_id is not in the globals either.
 [drs_settings.dialect.waterpark.special.grid_id]
 type = "call"
 call = "'{{ file }}'.rstrip('/').rsplit('/', 1)[-1]"
