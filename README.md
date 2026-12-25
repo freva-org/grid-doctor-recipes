@@ -53,36 +53,15 @@ version next to the old one (`-wp1`, `-wp2`, ...). See
 
 ## Catalogue
 
-The stores are indexed with
-[metadata-crawler](https://github.com/freva-org/metadata-crawler). One command
-writes its config, one file for all stores. The crawl (freva-org/waterpark)
-finds every store in every bucket:
-
-```bash
-uv run --extra stores recipes crawler-config --discover \
-    --exclude-buckets excluded-buckets.txt -o crawler.toml
-```
-
-Listing the buckets needs keys (`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
-or `--profile`); the crawler itself then reads anonymously through the public
-endpoint `https://s3.waterpark.dkrz.de` (`--endpoint` or
-`$WATERPARK_CRAWL_ENDPOINT` to change it). Its routing table maps the first part
-of the path (the bucket, which is the store `kind`) to the real location. The
-list of buckets to leave out is kept by the crawl, one name per line; without
-`--exclude-buckets` nothing is left out.
-
-Without `--discover` the sections come from the recipes, offline and without
-keys (the CI checks that every store gets one):
-
-```bash
-uv run recipes crawler-config -o crawler.toml
-```
-
-It writes one section per store and appends the shared rules in
-[catalogue/drs-dialect.toml](catalogue/drs-dialect.toml); nobody edits a
-crawler config by hand. Which search facet comes from where (bucket, product,
-HEALPix level, `[store.facets]`) is in
+You do not register a dataset anywhere. The crawl in
+[freva-org/waterpark](https://github.com/freva-org/waterpark/blob/main/catalogue/README.md) walks the buckets twice a day, finds every
+new store and puts it into the Data Browser and the STAC Browser. Which search
+facet comes from which field of the recipe is in
 [docs/recipe-format.md](docs/recipe-format.md#how-a-recipe-becomes-a-catalogue-entry).
+
+A readable title and description for a new product go into
+[products.toml](https://github.com/freva-org/waterpark/blob/main/catalogue/products.toml) there. Without them the product shows up
+with its plain name.
 
 ## Documentation
 
