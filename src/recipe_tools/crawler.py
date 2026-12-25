@@ -33,7 +33,8 @@ table maps the first part of the path (the bucket name, which is the store
 ``kind``: observations, reanalysis, regional, global) to the real location.
 
 Each section also gets ``defaults`` for the facets that follow from the path
-(``path_facets``): ``data_type`` (shown as "collection") and ``product``. The
+(``path_facets``): ``data_type`` (shown as "collection"), ``product`` and
+``realm``. The
 dialect does not read them from the store attributes, so these values win.
 """
 
@@ -128,6 +129,7 @@ def path_facets(path: str) -> dict[str, str]:
 
     - ``data_type``: the kind, the first part of the path (observations,
       reanalysis, regional, global). The databrowser shows it as "collection".
+    - ``realm``: the second part of the path (atmos, ocean, land, ...).
     - ``product``: the dataset family people search for.
       Observations and reanalysis: the ``<product>`` folder that holds the store
       (``.../noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr`` -> ``cmorph``).
@@ -143,7 +145,11 @@ def path_facets(path: str) -> dict[str, str]:
         product = parts[2]
     else:
         product = parts[-2] if len(parts) > 1 else kind
-    return {"data_type": kind, "product": product}
+    realm = parts[1] if len(parts) > 2 else ""
+    out = {"data_type": kind, "product": product}
+    if realm:
+        out["realm"] = realm
+    return out
 
 
 def _section(root: str, endpoint: str, store: str) -> dict[str, Any]:
