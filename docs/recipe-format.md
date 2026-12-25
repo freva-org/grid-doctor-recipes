@@ -68,11 +68,9 @@ All other attributes in the store follow from these fields.
 
 ### How a recipe becomes a catalogue entry
 
-You do not write a crawler config. Before every crawl,
-`recipes crawler-config` writes one section per store (where to read it) and
-appends the shared rules in
-[catalogue/drs-dialect.toml](../catalogue/drs-dialect.toml), the same for
-every store. One catalogue entry is one HEALPix level of one group
+You do not write a crawler config. The crawl in freva-org/waterpark finds the
+stores in the buckets and applies the same
+[rules](https://github.com/freva-org/waterpark/blob/main/catalogue/drs-dialect.toml) to all of them. One catalogue entry is one HEALPix level of one group
 (`<store>/day/mean/level_06`). Its search facets come from three places:
 
 | Facet (name in the databrowser) | Comes from | Example |

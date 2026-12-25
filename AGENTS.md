@@ -16,7 +16,7 @@ Skills for agents, one per task:
 
 - [write-recipe](.claude/skills/write-recipe/SKILL.md): write or change a recipe
 - [run-recipe](.claude/skills/run-recipe/SKILL.md): convert a recipe and check the store (team only)
-- [catalogue](.claude/skills/catalogue/SKILL.md): crawler config, databrowser, STAC
+- [catalogue](.claude/skills/catalogue/SKILL.md): how a store gets into the databrowser and STAC
 
 ## Commands
 
@@ -25,7 +25,6 @@ just new my-dataset       # copy the template to recipes/my-dataset
 just check                # check all recipes
 just check origin/main    # also check that published stores are left alone
 just test                 # lint, types and tests of src/recipe_tools
-uv run recipes crawler-config -o crawler.toml   # catalogue config from the recipes, offline
 ```
 
 Without `just`, run the `uv` commands from the `justfile`.

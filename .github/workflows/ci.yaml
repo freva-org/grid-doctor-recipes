@@ -23,36 +23,6 @@ jobs:
         env:
           BASE: ${{ github.base_ref }}
         run: uv run recipes check ${BASE:+--base "origin/$BASE"}
-      # The crawler config is made from the recipes at crawl time (freva-org/
-      # waterpark). Make sure it can be made and has every store.
-      - name: crawler config
-        run: |
-          test -s catalogue/drs-dialect.toml || {
-            echo "::error file=catalogue/drs-dialect.toml::the crawler dialect is missing or empty"
-            exit 1
-          }
-          uv run recipes crawler-config -o "$RUNNER_TEMP/crawler.toml"
-          uv run python - "$RUNNER_TEMP/crawler.toml" <<'PY'
-          import sys, tomllib
-          from pathlib import Path
-
-          config = Path(sys.argv[1])
-          if not config.is_file() or config.stat().st_size == 0:
-              sys.exit(f"::error::{config} was not written")
-          table = tomllib.loads(config.read_text())
-          sections = [k for k, v in table.items() if isinstance(v, dict) and "root_path" in v]
-          # one section per product: the versions (wp) of a store share it
-          path_fields = ("kind", "realm", "form", "platform", "institute", "product",
-                         "project", "domain", "experiment", "name")
-          products = {
-              tuple(store.get(k) for k in path_fields)
-              for f in sorted(Path("recipes").glob("*/recipe.toml"))
-              for store in tomllib.loads(f.read_text()).get("store", [])
-          }
-          print(f"{len(sections)} crawler sections, {len(products)} products in the recipes")
-          if len(sections) != len(products):
-              sys.exit(f"::error::{len(products)} products but {len(sections)} crawler sections")
-          PY
 
   tools:
     runs-on: ubuntu-latest
