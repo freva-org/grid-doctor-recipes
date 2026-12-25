@@ -35,6 +35,7 @@ endpoint_url = "https://s3.waterpark.dkrz.de"
 [cmorph-cdr-v1-0.defaults]
 data_type = "observations"
 product = "cmorph"
+realm = "atmos"
 
 [gpm-imerg-final-v07b]
 root_path = "s3://observations/atmos/gridded/satellite/nasa-gsfc/gpm-imerg"
@@ -46,6 +47,7 @@ endpoint_url = "https://s3.waterpark.dkrz.de"
 [gpm-imerg-final-v07b.defaults]
 data_type = "observations"
 product = "gpm-imerg"
+realm = "atmos"
 
 [ceres-syn1deg-ed4b]
 root_path = "s3://observations/atmos/gridded/satellite/nasa-larc/ceres"
@@ -57,6 +59,7 @@ endpoint_url = "https://s3.waterpark.dkrz.de"
 [ceres-syn1deg-ed4b.defaults]
 data_type = "observations"
 product = "ceres"
+realm = "atmos"
 
 [icon-dream-global-v1]
 root_path = "s3://reanalysis/atmos/dwd/icon-dream"
@@ -68,6 +71,7 @@ endpoint_url = "https://s3.waterpark.dkrz.de"
 [icon-dream-global-v1.defaults]
 data_type = "reanalysis"
 product = "icon-dream"
+realm = "atmos"
 """
 
 
@@ -211,19 +215,19 @@ def test_missing_bucket_list_is_an_error(tmp_path, capsys):
     [
         (
             "observations/atmos/gridded/satellite/noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr",
-            {"data_type": "observations", "product": "cmorph"},
+            {"data_type": "observations", "product": "cmorph", "realm": "atmos"},
         ),
         (
             "reanalysis/land/ecmwf/era5-land/era5-land-wp0.zarr",
-            {"data_type": "reanalysis", "product": "era5-land"},
+            {"data_type": "reanalysis", "product": "era5-land", "realm": "land"},
         ),
         (
             "regional/atmos/cordex/ceu-3/evaluation/nukleus-gerics-era5-wp1.zarr",
-            {"data_type": "regional", "product": "nukleus"},
+            {"data_type": "regional", "product": "nukleus", "realm": "atmos"},
         ),
         (
             "global/atmos/nextgems/cycle4/icon-ngc4008-wp1.zarr",
-            {"data_type": "global", "product": "nextgems"},
+            {"data_type": "global", "product": "nextgems", "realm": "atmos"},
         ),
     ],
 )
@@ -244,4 +248,5 @@ def test_every_section_has_the_path_facets():
     assert data["nukleus-gerics-era5"]["defaults"] == {
         "data_type": "regional",
         "product": "nukleus",
+        "realm": "atmos",
     }

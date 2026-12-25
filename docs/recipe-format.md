@@ -80,8 +80,9 @@ every store. One catalogue entry is one HEALPix level of one group
 | `project` | always `waterpark` (the dialect) | `waterpark` |
 | `data_type` ("collection") | `kind`, the first part of the path | `observations` |
 | `product` | observations, reanalysis: `product`; global runs: `project`; regional runs: the first word of `name` | `cmorph`, `nukleus` |
+| `realm` | `realm`, the second part of the path | `atmos` |
 | `grid_id` ("resolution") | the level of the entry | `level_06` |
-| `time_frequency` ("frequency"), `time_aggregation` ("statistic") | the group, `<frequency>/<method>` | `day`, `mean` |
+| `time_frequency` ("frequency"), `time_aggregation` ("statistic") | the group of the entry, `<frequency>/<method>` | `day`, `mean` |
 | `variable`, `time`, `bbox` | the data in the store | `pr` |
 | `institute` ("provider"), `model`, `experiment`, `ensemble`, ... | `[store.facets]` above | `NOAA-CPC` |
 

@@ -61,10 +61,7 @@ ensemble = "ensemble"
 driving_model = "driving_model"
 rcm_name = "rcm_name"
 rcm_version = "rcm_version"
-time_frequency = "time_frequency"
-time_aggregation = "time_aggregation"
 cmor_table = "cmor_table"
-realm = "realm"
 grid_label = "grid_label"
 level_type = "level_type"
 processing_level = "processing_level"
@@ -73,9 +70,9 @@ format = "format"
 bbox = "bbox"
 variable = "__variables__"
 
-# data_type ("collection") and product come from the store path: written as
-# defaults into each dataset section by `recipes crawler-config` (see
-# src/recipe_tools/crawler.py, path_facets), so they are not in the globals.
+# data_type ("collection"), product and realm come from the store path:
+# written as defaults into each dataset section by `recipes crawler-config`
+# (see src/recipe_tools/crawler.py, path_facets), so they are not in the globals.
 
 # grid_id ("resolution"): the HEALPix level of the entry, the last part of
 # its path (level_00 ... level_12). A special rule only fills a facet the data
@@ -83,6 +80,17 @@ variable = "__variables__"
 [drs_settings.dialect.waterpark.special.grid_id]
 type = "call"
 call = "'{{ file }}'.rstrip('/').rsplit('/', 1)[-1]"
+
+# time_frequency ("frequency") and time_aggregation ("statistic"): the group
+# of the entry, <store>.zarr/<frequency>/<method>/level_NN, so 1hr + point,
+# not the CMIP table name 1hrPt of the attributes.
+[drs_settings.dialect.waterpark.special.time_frequency]
+type = "call"
+call = "(lambda p: p[next(i for i, x in enumerate(p) if x.endswith('.zarr')) + 1])('{{ file }}'.rstrip('/').split('/'))"
+
+[drs_settings.dialect.waterpark.special.time_aggregation]
+type = "call"
+call = "(lambda p: p[next(i for i, x in enumerate(p) if x.endswith('.zarr')) + 2])('{{ file }}'.rstrip('/').split('/'))"
 
 [drs_settings.dialect.waterpark.data_specs.stats.time]
 stat = "range"
