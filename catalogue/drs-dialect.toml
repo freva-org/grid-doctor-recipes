@@ -44,10 +44,16 @@ format = "format"
 bbox = "bbox"
 time = "time"
 
+# Every entry carries project = "waterpark": the Waterpark databrowser is scoped
+# to it. The project attribute of the stores (observations, reanalysis,
+# nukleus, ...) is not read; the kind of data is in data_type. Defaults only
+# fill facets the data does not give, so project must not be in the globals.
+[drs_settings.dialect.waterpark.defaults]
+project = "waterpark"
+
 # every facet from the global attributes of the indexed group; variable = its
 # data variables
 [drs_settings.dialect.waterpark.data_specs.globals]
-project = "project"
 product = "product"
 institute = "institute"
 model = "model"

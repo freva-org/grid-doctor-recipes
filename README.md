@@ -79,7 +79,9 @@ uv run recipes crawler-config -o crawler.toml
 ```
 
 The shared dialect is in
-[catalogue/drs-dialect.toml](catalogue/drs-dialect.toml).
+[catalogue/drs-dialect.toml](catalogue/drs-dialect.toml). Every entry gets
+`project = "waterpark"` (the Waterpark databrowser is scoped to it); the kind of
+data is in `data_type`.
 
 ## Documentation
 
