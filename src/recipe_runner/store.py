@@ -33,7 +33,7 @@ from types import ModuleType
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 from urllib.parse import urlparse
 
-from recipe_tools.recipe import FX, run_options, store_path
+from recipe_tools.recipe import DATA_TYPE_OF_KIND, FX, run_options, store_path
 
 if TYPE_CHECKING:
     import numpy as np
@@ -384,7 +384,8 @@ class Store:
                 out[key] = facets[key]
         out |= {
             "realm": table["realm"],
-            "data_type": facets["data_type"],
+            "data_type": facets.get("data_type")
+            or DATA_TYPE_OF_KIND.get(table["kind"], "model"),
             "processing_level": "remapped",
             "format": "zarr",
             "level_type": level_type.get(group.name, facets["level_type"])

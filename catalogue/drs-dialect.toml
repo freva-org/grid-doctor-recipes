@@ -54,7 +54,6 @@ project = "waterpark"
 # every facet from the global attributes of the indexed group; variable = its
 # data variables
 [drs_settings.dialect.waterpark.data_specs.globals]
-product = "product"
 institute = "institute"
 model = "model"
 experiment = "experiment"
@@ -67,14 +66,23 @@ time_aggregation = "time_aggregation"
 cmor_table = "cmor_table"
 realm = "realm"
 grid_label = "grid_label"
-grid_id = "grid_id"
 level_type = "level_type"
-data_type = "data_type"
 processing_level = "processing_level"
 version = "version"
 format = "format"
 bbox = "bbox"
 variable = "__variables__"
+
+# data_type ("collection") and product come from the store path: written as
+# defaults into each dataset section by `recipes crawler-config` (see
+# src/recipe_tools/crawler.py, path_facets), so they are not in the globals.
+
+# grid_id ("resolution"): the HEALPix level of the entry, the last part of
+# its path (level_00 ... level_12). A special rule only fills a facet the data
+# does not give, so grid_id is not in the globals either.
+[drs_settings.dialect.waterpark.special.grid_id]
+type = "call"
+call = "'{{ file }}'.rstrip('/').rsplit('/', 1)[-1]"
 
 [drs_settings.dialect.waterpark.data_specs.stats.time]
 stat = "range"

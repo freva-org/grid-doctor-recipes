@@ -323,3 +323,8 @@ def test_sum_and_domain(tmp_path):
         )
     )
     assert check_recipe(folder).errors == []
+
+
+def test_data_type_is_optional(tmp_path):
+    folder = edited(tmp_path, 'data_type = "observations"\n', "")
+    assert check_recipe(folder).errors == []

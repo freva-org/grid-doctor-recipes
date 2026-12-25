@@ -31,6 +31,10 @@ because discovery runs before every crawl.
 The crawler reads anonymously through the routed public endpoint: its routing
 table maps the first part of the path (the bucket name, which is the store
 ``kind``: observations, reanalysis, regional, global) to the real location.
+
+Each section also gets ``defaults`` for the facets that follow from the path
+(``path_facets``): ``data_type`` (shown as "collection") and ``product``. The
+dialect does not read them from the store attributes, so these values win.
 """
 
 from __future__ import annotations
@@ -119,12 +123,36 @@ def _section_names(stores: list[Entry]) -> dict[Entry, str]:
     return out
 
 
-def _section(root: str, endpoint: str) -> dict[str, Any]:
+def path_facets(path: str) -> dict[str, str]:
+    """Return the catalogue facets that follow from the public path of a store.
+
+    - ``data_type``: the kind, the first part of the path (observations,
+      reanalysis, regional, global). The databrowser shows it as "collection".
+    - ``product``: the dataset family people search for.
+      Observations and reanalysis: the ``<product>`` folder that holds the store
+      (``.../noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr`` -> ``cmorph``).
+      Global runs: the ``<project>`` folder (``global/atmos/nextgems/...``).
+      Regional runs: the first word of the store name, because ``<project>`` is
+      the umbrella (``cordex``): ``nukleus-gerics-era5-wp1.zarr`` -> ``nukleus``.
+    """
+    parts = path.strip("/").split("/")
+    kind, store = parts[0], parts[-1]
+    if kind == "regional":
+        product = store.split("-", 1)[0]
+    elif kind == "global" and len(parts) > 3:
+        product = parts[2]
+    else:
+        product = parts[-2] if len(parts) > 1 else kind
+    return {"data_type": kind, "product": product}
+
+
+def _section(root: str, endpoint: str, store: str) -> dict[str, Any]:
     return {
         "root_path": f"s3://{root}",
         "drs_format": DRS_FORMAT,
         "fs_type": "s3",
         "storage_options": {"anon": True, "endpoint_url": endpoint},
+        "defaults": path_facets(store),
     }
 
 
@@ -150,7 +178,7 @@ def sections(
     out = {}
     for entry, section in _section_names(list(newest)).items():
         root = entry.folder if newest[entry] else entry.path
-        out[section] = _section(root, endpoint)
+        out[section] = _section(root, endpoint, entry.path)
     return dict(sorted(out.items()))
 
 

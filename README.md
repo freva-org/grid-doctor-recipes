@@ -78,10 +78,11 @@ keys (the CI checks that every store gets one):
 uv run recipes crawler-config -o crawler.toml
 ```
 
-The shared dialect is in
-[catalogue/drs-dialect.toml](catalogue/drs-dialect.toml). Every entry gets
-`project = "waterpark"` (the Waterpark databrowser is scoped to it); the kind of
-data is in `data_type`.
+It writes one section per store and appends the shared rules in
+[catalogue/drs-dialect.toml](catalogue/drs-dialect.toml); nobody edits a
+crawler config by hand. Which search facet comes from where (bucket, product,
+HEALPix level, `[store.facets]`) is in
+[docs/recipe-format.md](docs/recipe-format.md#how-a-recipe-becomes-a-catalogue-entry).
 
 ## Documentation
 

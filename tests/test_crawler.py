@@ -14,6 +14,7 @@ from recipe_tools.crawler import (
     discovered_config,
     entries,
     excluded_buckets,
+    path_facets,
     sections,
 )
 
@@ -31,6 +32,9 @@ fs_type = "s3"
 [cmorph-cdr-v1-0.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[cmorph-cdr-v1-0.defaults]
+data_type = "observations"
+product = "cmorph"
 
 [gpm-imerg-final-v07b]
 root_path = "s3://observations/atmos/gridded/satellite/nasa-gsfc/gpm-imerg"
@@ -39,6 +43,9 @@ fs_type = "s3"
 [gpm-imerg-final-v07b.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[gpm-imerg-final-v07b.defaults]
+data_type = "observations"
+product = "gpm-imerg"
 
 [ceres-syn1deg-ed4b]
 root_path = "s3://observations/atmos/gridded/satellite/nasa-larc/ceres"
@@ -47,6 +54,9 @@ fs_type = "s3"
 [ceres-syn1deg-ed4b.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[ceres-syn1deg-ed4b.defaults]
+data_type = "observations"
+product = "ceres"
 
 [icon-dream-global-v1]
 root_path = "s3://reanalysis/atmos/dwd/icon-dream"
@@ -55,6 +65,9 @@ fs_type = "s3"
 [icon-dream-global-v1.storage_options]
 anon = true
 endpoint_url = "https://s3.waterpark.dkrz.de"
+[icon-dream-global-v1.defaults]
+data_type = "reanalysis"
+product = "icon-dream"
 """
 
 
@@ -191,3 +204,44 @@ def test_missing_bucket_list_is_an_error(tmp_path, capsys):
     args = ["crawler-config", "--root", str(ROOT), "--discover"]
     assert main([*args, "--exclude-buckets", str(tmp_path / "missing.txt")]) == 2
     assert "no bucket list" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("path", "facets"),
+    [
+        (
+            "observations/atmos/gridded/satellite/noaa-cpc/cmorph/cmorph-cdr-v1-0-wp1.zarr",
+            {"data_type": "observations", "product": "cmorph"},
+        ),
+        (
+            "reanalysis/land/ecmwf/era5-land/era5-land-wp0.zarr",
+            {"data_type": "reanalysis", "product": "era5-land"},
+        ),
+        (
+            "regional/atmos/cordex/ceu-3/evaluation/nukleus-gerics-era5-wp1.zarr",
+            {"data_type": "regional", "product": "nukleus"},
+        ),
+        (
+            "global/atmos/nextgems/cycle4/icon-ngc4008-wp1.zarr",
+            {"data_type": "global", "product": "nextgems"},
+        ),
+    ],
+)
+def test_path_facets(path, facets):
+    assert path_facets(path) == facets
+
+
+def test_every_section_has_the_path_facets():
+    data = tomllib.loads(crawler_config(ROOT, [], LEGACY))
+    data.pop("drs_settings")
+    assert {s["defaults"]["product"] for s in data.values()} == {
+        "cmorph",
+        "gpm-imerg",
+        "ceres",
+        "icon-dream",
+        "nukleus",
+    }
+    assert data["nukleus-gerics-era5"]["defaults"] == {
+        "data_type": "regional",
+        "product": "nukleus",
+    }
