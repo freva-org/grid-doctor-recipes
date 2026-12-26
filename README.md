@@ -59,9 +59,9 @@ new store and puts it into the Data Browser and the STAC Browser. Which search
 facet comes from which field of the recipe is in
 [docs/recipe-format.md](docs/recipe-format.md#how-a-recipe-becomes-a-catalogue-entry).
 
-A readable title and description for a new product go into
-[products.toml](https://github.com/freva-org/waterpark/blob/main/catalogue/products.toml) there. Without them the product shows up
-with its plain name.
+The name, summary and picture on the website come from the recipe: the
+[`[display]`](docs/recipe-format.md#display-optional) table and `card.webp`, which
+`just card <name>` draws.
 
 ## Documentation
 
