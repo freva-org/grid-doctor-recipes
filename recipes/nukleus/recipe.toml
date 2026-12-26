@@ -23,6 +23,21 @@ name = "Creative Commons Attribution 4.0 International"
 url = "https://creativecommons.org/licenses/by/4.0/"
 conditions = "CC BY 4.0 (inclusion in Waterpark agreed with the NUKLEUS project lead). Driving CMIP6 data: CC BY 4.0, see https://pcmdi.llnl.gov/CMIP6/TermsOfUse."
 
+[display]                         # how it looks on the website
+title = "NUKLEUS"
+summary = "NUKLEUS: useful local climate information for Germany. Regional climate simulations at about 3 km (CEU-3 domain) with several regional models, driven by ERA5 and by global climate models, for the past and for warming levels of 2 K and 3 K."
+docs = "https://ch1187.gitlab-pages.dkrz.de/Information/index.html"
+
+[display.picture]
+# A clear, very cold night: every valley shows.
+store = "nukleus-gerics-era5"
+group = "1hr/point"
+variable = "tas"
+time = "2012-02-06T06:00"
+view = [6.5, 14.3, 46.2, 49.2]
+style = "temperature"
+range = [-36, -6]
+
 [run]
 task_steps = 128                  # fewer S3 objects; the source chunks hold 219 hourly steps
 shard_steps = 128                 # levels 10..4: 128 x 65536 cells = 32 MiB

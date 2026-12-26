@@ -1,4 +1,4 @@
-"""Command line: ``recipes check``, ``check-append``, ``run``."""
+"""Command line: ``recipes check``, ``card``, ``check-append``, ``run``."""
 
 from __future__ import annotations
 
@@ -134,6 +134,13 @@ def main(argv: list[str] | None = None) -> int:
     append.add_argument("--published-endpoint")
     append.add_argument("--staged-endpoint")
     append.add_argument("--json", action="store_true", help="print the copy plan")
+    from recipe_runner import card
+
+    card.add_arguments(
+        commands.add_parser(
+            "card", help="draw the picture for the website (needs the 'card' extra)"
+        )
+    )
     run = commands.add_parser(
         "run", help="convert a recipe (needs the 'run' extra and grid-doctor)"
     )
@@ -143,6 +150,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "check":
         return _check(args.root.resolve(), args.base)
+    if args.command == "card":
+        return card.main(args)
     if args.command == "run":
         from recipe_runner.cli import run as run_step
 

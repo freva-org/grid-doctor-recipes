@@ -22,6 +22,7 @@ Skills for agents, one per task:
 
 ```bash
 just new my-dataset       # copy the template to recipes/my-dataset
+just card my-dataset      # draw its picture for the website
 just check                # check all recipes
 just check origin/main    # also check that published stores are left alone
 just test                 # lint, types and tests of src/recipe_tools
@@ -30,7 +31,8 @@ just test                 # lint, types and tests of src/recipe_tools
 Without `just`, run the `uv` commands from the `justfile`.
 
 `just check` reads recipes but never runs them. A recipe that passes can still
-be wrong: units, time stamps and values are not checked.
+be wrong: units, time stamps and values are not checked. `just card` runs the
+recipe on one time step.
 
 ## Writing a recipe
 
@@ -43,7 +45,9 @@ be wrong: units, time stamps and values are not checked.
    remapping, chunking, compression and uploading do not belong in a recipe.
 4. Open a few time steps with your functions and compare them with the source.
    Write in the `README.md` what you compared and the result.
-5. Run `just check origin/main`.
+5. Fill in `[display]` and run `just card <name>`. Look at the picture and at the
+   printed values, and commit `card.webp`.
+6. Run `just check origin/main`.
 
 Easy to get wrong:
 

@@ -23,6 +23,17 @@ name = "TODO"
 url = "TODO"                      # the provider's own terms
 conditions = "TODO"               # in one sentence
 
+# How it looks on the website, all optional. See docs/recipe-format.md.
+# [display]
+# title = "CMORPH"                # the name people know
+# summary = "..."                 # what it is, in one or two sentences
+# docs = "https://..."            # the provider's page about it
+#
+# [display.picture]               # then draw it: just card <name>
+# variable = "pr"
+# time = "2019-09-02T06:00"       # pick a day with something to see
+# view = "globe"                  # or [lon min, lon max, lat min, lat max]
+
 # One block per store. The public path is built from these fields.
 [[store]]
 kind = "observations"             # observations | reanalysis | regional | global

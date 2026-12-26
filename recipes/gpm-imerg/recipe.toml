@@ -21,6 +21,19 @@ name = "Creative Commons Zero v1.0 Universal (NASA EOSDIS data use guidance)"
 url = "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance"
 conditions = "NASA: unless marked with a use restriction or licence, data from a NASA-led mission are licensed CC0; no restrictions on use, but users are very strongly urged to cite the data (GES DISC: https://disc.gsfc.nasa.gov/data-guidelines). NASA should be acknowledged as the source; no endorsement implied."
 
+[display]                         # how it looks on the website
+title = "GPM IMERG"
+summary = "NASA GPM IMERG Final precipitation from satellites. Every 30 minutes and monthly, from 0.1 degree data, V07B."
+docs = "https://doi.org/10.5067/GPM/IMERG/3B-HH/07"
+
+[display.picture]
+# Typhoon Hagibis south of Japan.
+group = "30min/mean"
+variable = "pr"
+time = "2019-10-10T06:00"
+view = [116.1, 161.9, 13.3, 36.7]
+style = "rain"
+
 [[store]]
 kind = "observations"
 realm = "atmos"

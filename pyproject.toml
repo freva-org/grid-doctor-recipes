@@ -29,6 +29,23 @@ run = [
     "numpy",
     "s3fs",
 ]
+# only needed to draw a dataset's picture (recipes card)
+card = [
+    "cartopy",
+    "matplotlib",
+    "pillow",
+    "scipy",
+    "healpix-geo",
+    "xarray",
+    "pandas",
+    "dask[array]",
+    "netCDF4",
+    "requests",
+    "zarr>=3",
+    "fsspec",
+    "aiohttp",
+    "numpy",
+]
 dev = [
     "pytest",
     "pytest-cov",
@@ -42,6 +59,11 @@ dev = [
     "dask[array]",
     "requests",
     "types-requests",
+    "cartopy",
+    "matplotlib",
+    "pillow",
+    "scipy",
+    "healpix-geo",
 ]
 
 [project.scripts]
@@ -91,6 +113,10 @@ module = [
     "numcodecs.*",
     "netCDF4.*",
     "scipy.*",
+    "cartopy.*",
+    "matplotlib.*",
+    "PIL.*",
+    "healpix_geo.*",
 ]
 ignore_missing_imports = true
 

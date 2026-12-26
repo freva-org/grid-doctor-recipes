@@ -31,6 +31,33 @@ Start from [`template/recipe.toml`](../template/recipe.toml).
 `spdx` (such as `CC-BY-4.0`, or `other`), `name`, `url` of the provider's terms,
 and the `conditions` in one sentence.
 
+### `[display]` (optional)
+
+How the dataset looks on the website: its name, one or two sentences, and a
+picture. Without it the website uses `title` and `description` from above.
+
+| Field | Meaning |
+|---|---|
+| `title` | the name people know, `CMORPH` |
+| `summary` | what it is, at most 300 characters |
+| `docs` | the provider's page about it, `https://` |
+
+#### `[display.picture]`
+
+What `just card <name>` draws. Every field has a default, so try it without this
+table first.
+
+| Field | Meaning | Default |
+|---|---|---|
+| `variable` | what to show, or the two components of the wind: `["uas", "vas"]` | the first variable that is a map |
+| `group` | e.g. `30min/mean` | the first group |
+| `time` | UTC | the middle of the time range |
+| `view` | `"globe"`, or `[lon min, lon max, lat min, lat max]` | a globe, or the `bbox` of a regional store |
+| `centre` | `[lon, lat]` in the middle of the globe | `[0, 20]` |
+| `style` | `rain`, `temperature`, `wind`, `sunlight`, `clouds` or `plain` | what fits the variable |
+| `range` | values of the first and last colour, in the unit of the style: mm/h (mm/day for daily and longer steps), degrees Celsius, m/s, W/m2; `plain`: the unit of the data | the style's, else from the data |
+| `store` | with several stores: the `name`, or `<experiment>/<name>` | the first |
+
 ### `[[store]]`
 
 One block for each store. A model run or an ensemble member is a store of its
@@ -120,6 +147,27 @@ needs its time range.
 
 Never put keys, passwords or personal paths in `[run]`. Where the store is
 written to and where downloads are kept is given when the program runs.
+
+## `card.webp`
+
+The picture on the website, 800 x 450 pixels. You do not make it by hand:
+
+```bash
+just card my-dataset
+```
+
+This opens one time step with your `files()` and `open_files()`, draws it and
+prints the range of the values. So it also tests your recipe: if the map is
+upside down, shifted or has the wrong unit, you see it. Look at it, change
+`[display.picture]` until you like it, and commit the file.
+
+Downloads go to a temporary folder; to keep them, set `WATERPARK_WORK`.
+Coastlines are downloaded on first use; without a network they are left out.
+Formats such as GRIB need their reader, as the recipe's README says:
+`uv run --extra card --with cfgrib recipes card recipes/my-dataset`.
+
+Once the store is converted, the team can draw it from there:
+`just card my-dataset --from https://s3.waterpark.dkrz.de`.
 
 ## `recipe.py`
 

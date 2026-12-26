@@ -430,7 +430,7 @@ def check_recipe(folder: Path) -> Report:
         return report
 
     tables = {"schema": int, "recipe": dict, "source": dict, "licence": dict}
-    top = _keys(data, "top level", tables | {"store": list}, {"run"}, report)
+    top = _keys(data, "top level", tables | {"store": list}, {"run", "display"}, report)
     if top.get("schema", 1) != 1:
         report.errors.append("only schema = 1 is known")
 
@@ -465,6 +465,9 @@ def check_recipe(folder: Path) -> Report:
     paths = list(published_paths(data, only_published=False))
     if len(paths) != len(set(paths)):
         report.errors.append("two stores have the same path")
+    from .display import check_display  # it uses the helpers above
+
+    check_display(data, folder, report)
 
     _check_code(folder / "recipe.py", report)
     return report

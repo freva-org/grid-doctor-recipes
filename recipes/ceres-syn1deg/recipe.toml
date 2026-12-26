@@ -21,6 +21,20 @@ name = "Creative Commons Zero v1.0 Universal (NASA EOSDIS data use guidance)"
 url = "https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance"
 conditions = "NASA: unless marked with a use restriction or licence, data from a NASA-led mission are licensed CC0 (CMR: FreeAndOpenData true); no restrictions on use, but users are very strongly urged to cite the data. NASA should be acknowledged as the source; no endorsement implied."
 
+[display]                         # how it looks on the website
+title = "CERES SYN1deg"
+summary = "NASA CERES radiative fluxes at the surface and the top of the atmosphere, and cloud cover. Hourly, from 1 degree data, Edition 4B."
+docs = "https://ceres.larc.nasa.gov/data/"
+
+[display.picture]
+# Heat leaving the earth: high clouds are cold, deserts are hot.
+group = "1hr/mean"
+variable = "rlut"
+time = "2019-08-15T12:00"
+view = "globe"
+centre = [20.0, 5.0]
+style = "clouds"
+
 [[store]]
 kind = "observations"
 realm = "atmos"
