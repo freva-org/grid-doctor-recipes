@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger("recipe_runner")
 
 SHARPER = 2  # drawn this much larger, then scaled down
-NIGHT, SEA, LAND, COAST = "#0a1826", "#10273b", "#2b4357", "#a9bccb"
+NIGHT, SEA, LAND, COAST = "#0a1826", "#10273b", "#2b4357", "#ffffff"
 EARTH = 6371000.0  # m
 BLOCK = 65536  # cells of a store are read in blocks of a chunk
 
@@ -333,6 +333,7 @@ def draw(
     import matplotlib
 
     matplotlib.use("Agg")
+    import matplotlib.patheffects as effects
     import matplotlib.pyplot as plt
     import numpy as np
     from matplotlib.colors import LinearSegmentedColormap, ListedColormap, PowerNorm
@@ -362,7 +363,15 @@ def draw(
         if coast:
             detail = "110m" if globe else "50m"
             ax.add_feature(cfeature.LAND.with_scale(detail), facecolor=LAND, zorder=1)
-            line = {"edgecolor": COAST, "zorder": 3, "linewidth": 0.5}
+            # A dark edge keeps the white line visible on pale colours.
+            wide = 0.8 if globe else 1.1
+            edge = effects.Stroke(linewidth=2.2 * wide, foreground=NIGHT, alpha=0.75)
+            line = {
+                "edgecolor": COAST,
+                "zorder": 3,
+                "linewidth": wide,
+                "path_effects": [edge, effects.Normal()],
+            }
             ax.add_feature(cfeature.COASTLINE.with_scale(detail), **line)
             if extent[3] < 500_000:
                 ax.add_feature(cfeature.BORDERS.with_scale("50m"), **line)
