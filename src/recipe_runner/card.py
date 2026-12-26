@@ -364,7 +364,7 @@ def draw(
             detail = "110m" if globe else "50m"
             ax.add_feature(cfeature.LAND.with_scale(detail), facecolor=LAND, zorder=1)
             # A dark edge keeps the white line visible on pale colours.
-            wide = 0.8 if globe else 1.1
+            wide = 0.6 if globe else 0.75
             edge = effects.Stroke(linewidth=2.2 * wide, foreground=NIGHT, alpha=0.75)
             line = {
                 "edgecolor": COAST,
