@@ -21,6 +21,19 @@ name = "Creative Commons Attribution 4.0 International"
 url = "https://creativecommons.org/licenses/by/4.0/"
 conditions = "CC BY 4.0 (DWD REA terms of use, https://opendata.dwd.de/climate_environment/REA/Terms_of_use.txt; https://www.dwd.de/copyright). Attribution required with a source note; for changed data DWD expects a change note. Source note for this store: Datenbasis: Deutscher Wetterdienst, auf HEALPix umgerechnet (konservativ gemittelt) / Data basis: Deutscher Wetterdienst, remapped to HEALPix (conservative averaging)."
 
+[display]                         # how it looks on the website
+title = "ICON-DREAM"
+summary = "Global reanalysis of the German weather service (DWD) with the ICON model. Hourly and daily."
+docs = "https://doi.org/10.5676/dwd/icon-dream_v1"
+
+[display.picture]
+# Sunlight at the ground: clouds are dark.
+group = "1hr/mean"
+variable = "rsds"
+time = "2018-09-12T15:00"
+view = [-102.0, 18.0, 0.8, 59.2]
+style = "sunlight"
+
 [[store]]
 kind = "reanalysis"
 realm = "atmos"

@@ -21,6 +21,19 @@ name = "NOAA open data: no constraints on access or use (no named licence)"
 url = "https://doi.org/10.25921/w9va-q159"
 conditions = "No constraints on data access or use (NOAA CDR file attribute). NOAA requests attribution; it is not permissible to state or imply endorsement by or affiliation with NOAA; modified NOAA data must not be presented as original, unaltered NOAA data. NOAA and NCEI make no warranty and assume no liability for these data."
 
+[display]                         # how it looks on the website
+title = "CMORPH"
+summary = "NOAA CMORPH precipitation from satellites, bias-adjusted, 60S to 60N. Every 30 minutes (from 8 km data) and daily, Version 1.0."
+docs = "https://doi.org/10.25921/w9va-q159"
+
+[display.picture]
+# Hurricane Dorian over the Bahamas.
+group = "30min/mean"
+variable = "pr"
+time = "2019-09-02T06:00"
+view = [-98.1, -47.9, 14.4, 39.6]
+style = "rain"
+
 [[store]]
 kind = "observations"
 realm = "atmos"
