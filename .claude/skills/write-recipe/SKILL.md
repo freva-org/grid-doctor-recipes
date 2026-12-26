@@ -31,7 +31,10 @@ disagree, they are right.
 6. `[run]` table (optional, needed to run): `[run.time]` for every group but
    `fx/point`, `keepbits` (at least 7), `check_vars`, `levels` for a group on a
    coarser grid, `auth`, `host_limits`, `provider`, `derived_note`, `attrs`.
-7. Check: `uv run recipes check`, then open a few time steps with your two
+7. `[display]`: title, summary and docs from the provider's own pages, a picture
+   with something to see. `just card <name>` draws `card.webp` from one time step.
+   Look at it: orientation, coasts, unit and range of the printed values.
+8. Check: `uv run recipes check`, then open a few time steps with your two
    functions and compare with the source (a few values, a mean, the time stamps).
 
 ## Examples to copy from

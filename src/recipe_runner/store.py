@@ -241,8 +241,13 @@ class Store:
     caches of the recipe in ``<work>/<recipe>/cache``).
     """
 
-    def __init__(self, folder: str | Path, path: str, work: str | Path) -> None:
-        """Read the recipe and import its code."""
+    def __init__(
+        self, folder: str | Path, path: str, work: str | Path, time: str | None = None
+    ) -> None:
+        """Read the recipe and import its code.
+
+        *time* is the only time step of groups without a range in ``[run.time]``.
+        """
         self.folder = Path(folder).resolve()
         self.path = path
         self.work = Path(work)
@@ -266,7 +271,7 @@ class Store:
         for name in self.table["groups"]:
             if name == FX:
                 continue  # written from the static fields of another group
-            start, end = times[name]
+            start, end = times.get(name) or (time, time) if time else times[name]
             finest = int(levels.get(name, level))
             self.groups[name] = Group(name, finest, str(start), str(end))
         self.level = level

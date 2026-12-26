@@ -15,6 +15,10 @@ new name:
 check base="":
     uv run recipes check {{ if base == "" { "" } else { "--base " + quote(base) } }}
 
+# Draw the picture of a dataset for the website, from its source files
+card name *args:
+    uv run --extra card recipes card "recipes/{{ name }}" {{ args }}
+
 # Lint, types and tests of the tools and the runner
 test:
     {{ run }} ruff check .

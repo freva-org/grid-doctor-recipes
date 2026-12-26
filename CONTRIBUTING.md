@@ -38,8 +38,18 @@ Never commit passwords, keys or personal paths.
 
 ## 4. Try it
 
-Open a few time steps and look at them: units, time stamps, missing values, a
-map. Write what you checked in the `README.md`. Then run
+Open a few time steps and look at them: units, time stamps, missing values.
+Write what you checked in the `README.md`.
+
+Draw the picture for the website from your files:
+
+```bash
+just card my-dataset
+```
+
+Look at `card.webp` in your folder. Is north up, are the coasts where they should
+be, do the printed values make sense? What it shows is up to you, see
+[`[display]`](docs/recipe-format.md#display-optional). Commit the picture. Then run
 
 ```bash
 just check
